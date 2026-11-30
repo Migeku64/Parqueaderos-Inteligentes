@@ -19,6 +19,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   /// Notificaciones ya borradas en esta pantalla: se ocultan de inmediato, sin esperar a recargar
   final Set<int> _gone = {};
 
+  /// Notificaciones marcadas como leídas en esta pantalla: cambian de aspecto de inmediato
+  final Set<int> _readNow = {};
+
   IconData _icon(String kind) {
     if (kind == 'alerta') return Icons.warning_amber;
     if (kind == 'sorteo') return Icons.casino;
@@ -62,6 +65,38 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (mounted) showSnack(context, 'No se pudo borrar la notificación', error: true);
     }
     session.refreshUnread();
+  }
+
+  /// Marca una notificación como leída (al deslizarla a la izquierda o al tocarla).
+  Future<void> _markRead(Map<String, dynamic> n) async {
+    final id = asInt(n['id']);
+    setState(() => _readNow.add(id));
+    try {
+      await session.api.post('/notifications/$id/read');
+    } catch (_) {
+      if (mounted) setState(() => _readNow.remove(id));
+      if (mounted) showSnack(context, 'No se pudo marcar como leída', error: true);
+    }
+    session.refreshUnread();
+  }
+
+  /// Fondo que aparece detrás de la tarjeta mientras se desliza.
+  Widget _swipeBackground({required Color color, required IconData icon, required String label, required bool left}) {
+    final content = [
+      Icon(icon, color: Colors.white),
+      const SizedBox(width: 8),
+      Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+    ];
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
+      alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: left ? content : content.reversed.toList(),
+      ),
+    );
   }
 
   @override
@@ -127,29 +162,37 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             width: 760,
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: items.length,
+              itemCount: items.length + 1,
               // Builder: cada tarjeta toma los colores del tema actual al cambiar entre modo claro y oscuro
-              itemBuilder: (_, i) => Builder(builder: (context) {
-                final n = items[i];
-                final unread = n['read_at'] == null;
+              itemBuilder: (_, index) => Builder(builder: (context) {
+                if (index == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 2, 20, 6),
+                    child: Text(
+                      'Deslice a la izquierda para marcar como leída y a la derecha para borrar.',
+                      style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor),
+                    ),
+                  );
+                }
+                final n = items[index - 1];
+                final id = asInt(n['id']);
+                final unread = n['read_at'] == null && !_readNow.contains(id);
                 final kind = asStr(n['kind']);
-                // Deslizar la notificación hacia un lado la borra
+                // Deslizar a la derecha la borra; a la izquierda la marca como leída (la tarjeta se queda)
                 return Dismissible(
-                  key: ValueKey('notif-${asInt(n['id'])}'),
-                  background: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(12)),
-                    alignment: Alignment.centerLeft,
-                    child: const Icon(Icons.delete_outline, color: Colors.white),
-                  ),
-                  secondaryBackground: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    decoration: BoxDecoration(color: AppColors.red, borderRadius: BorderRadius.circular(12)),
-                    alignment: Alignment.centerRight,
-                    child: const Icon(Icons.delete_outline, color: Colors.white),
-                  ),
+                  key: ValueKey('notif-$id'),
+                  direction: unread ? DismissDirection.horizontal : DismissDirection.startToEnd,
+                  background: _swipeBackground(
+                      color: AppColors.red, icon: Icons.delete_outline, label: 'Borrar', left: true),
+                  secondaryBackground: _swipeBackground(
+                      color: AppColors.blue, icon: Icons.done_all, label: 'Leída', left: false),
+                  confirmDismiss: (direction) async {
+                    if (direction == DismissDirection.endToStart) {
+                      await _markRead(n);
+                      return false;
+                    }
+                    return true;
+                  },
                   onDismissed: (_) => _deleteOne(n),
                   child: Card(
                   elevation: 0,
@@ -166,15 +209,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => _deleteOne(n),
                     ),
-                    onTap: unread
-                        ? () async {
-                            try {
-                              await session.api.post('/notifications/${asInt(n['id'])}/read');
-                            } catch (_) {}
-                            session.refreshUnread();
-                            reload();
-                          }
-                        : null,
+                    onTap: unread ? () => _markRead(n) : null,
                   ),
                 ),
                 );

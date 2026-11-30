@@ -7,7 +7,8 @@ import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import 'residents_screen.dart' show pickResident;
 
-/// Gestión de usuarios y roles (RF07), bloqueo (RF18) y restablecer contraseña (RF12).
+/// Gestión de usuarios y roles (RF07), bloqueo (RF18), restablecer contraseña (RF12)
+/// y último ingreso de cada cuenta (RNF15).
 class UsersScreen extends StatefulWidget {
   const UsersScreen({super.key});
 
@@ -19,6 +20,7 @@ class _UsersScreenState extends State<UsersScreen> {
   int _version = 0;
   String _role = 'todos';
   String _q = '';
+  bool _neverOnly = false; // solo cuentas que nunca han iniciado sesión
 
   void _refresh() => setState(() => _version++);
 
@@ -52,6 +54,13 @@ class _UsersScreenState extends State<UsersScreen> {
                   selected: _role == r,
                   onSelected: (_) => setState(() => _role = r),
                 ),
+              FilterChip(
+                showCheckmark: false,
+                avatar: const Icon(Icons.history_toggle_off, size: 18, color: AppColors.amber),
+                label: const Text('Nunca han ingresado'),
+                selected: _neverOnly,
+                onSelected: (v) => setState(() => _neverOnly = v),
+              ),
               SizedBox(
                 width: 220,
                 child: TextField(
@@ -71,6 +80,7 @@ class _UsersScreenState extends State<UsersScreen> {
             builder: (context, users, reload) {
               final list = users.where((u) {
                 if (_role != 'todos' && asStr(u['role']) != _role) return false;
+                if (_neverOnly && u['last_login_at'] != null) return false;
                 if (_q.isEmpty) return true;
                 return asStr(u['username']).toLowerCase().contains(_q) ||
                     asStr(u['full_name']).toLowerCase().contains(_q);
@@ -81,7 +91,9 @@ class _UsersScreenState extends State<UsersScreen> {
                 child: list.isEmpty
                     ? ListView(children: [
                         EmptyView(
-                            message: _q.isEmpty && _role == 'todos'
+                            message: _neverOnly && _q.isEmpty
+                                ? 'Todas las cuentas de este filtro ya han iniciado sesión al menos una vez.'
+                                : _q.isEmpty && _role == 'todos'
                                 ? 'Aún no hay usuarios. Toque «Nuevo usuario» para crear el primero.'
                                 : 'Ningún usuario coincide con la búsqueda o el filtro.'),
                       ])
@@ -129,6 +141,16 @@ class _UsersScreenState extends State<UsersScreen> {
             if (!active) const Pill('Inactivo', color: AppColors.grey),
             if (asInt(u['failed_attempts']) > 0 && !blocked)
               Pill('${asInt(u['failed_attempts'])} intentos fallidos', color: AppColors.amber),
+            // Último ingreso (lo guarda el servidor en cada inicio de sesión)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.schedule, size: 14, color: Theme.of(context).hintColor),
+                const SizedBox(width: 4),
+                Text(lastLogin(u['last_login_at']),
+                    style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor)),
+              ],
+            ),
           ],
         ),
         trailing: isMe
