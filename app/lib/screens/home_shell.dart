@@ -159,8 +159,7 @@ class _HomeShellState extends State<HomeShell> {
     final wide = isWide(context);
     final user = session.user!;
     final dest = _dests[_index];
-    // En el celular todos los roles usan el menú lateral (☰), igual que el administrador
-    final useDrawer = !wide;
+    final useDrawer = !wide && _dests.length > 5;
 
     final body = KeyedSubtree(key: ValueKey('$_index-$_navFilter'), child: dest.builder());
 
