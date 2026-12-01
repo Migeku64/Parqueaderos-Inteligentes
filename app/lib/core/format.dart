@@ -60,6 +60,13 @@ String? countdown(dynamic v, [DateTime? now]) {
 
 String two(int n) => n.toString().padLeft(2, '0');
 
+/// Ingreso anterior del usuario que tiene la sesión abierta, para el menú de su perfil:
+/// «Ingreso anterior: hace 3 h» o «Este es su primer ingreso».
+String previousLogin(dynamic v, [DateTime? now]) {
+  if (parseDate(v) == null) return 'Este es su primer ingreso';
+  return lastLogin(v, now).replaceFirst('Último ingreso', 'Ingreso anterior');
+}
+
 /// Último ingreso de un usuario: «Nunca ha ingresado», «hace un momento», «hace 5 min»,
 /// «hace 3 h», «ayer a las 19:30» o «25/11/2026 a las 19:30».
 String lastLogin(dynamic v, [DateTime? now]) {

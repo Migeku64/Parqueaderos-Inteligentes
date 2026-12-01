@@ -15,6 +15,7 @@ class AppUser {
     required this.role,
     this.residentId,
     this.mustChangePassword = false,
+    this.previousLoginAt,
   });
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
@@ -24,6 +25,7 @@ class AppUser {
         role: asStr(j['role']),
         residentId: j['resident_id'] == null ? null : asInt(j['resident_id']),
         mustChangePassword: asBool(j['must_change_password']),
+        previousLoginAt: j['previous_login_at'],
       );
 
   final int id;
@@ -32,6 +34,9 @@ class AppUser {
   final String role;
   final int? residentId;
   bool mustChangePassword;
+
+  /// Ingreso anterior al de esta sesión (null si es el primero)
+  final dynamic previousLoginAt;
 
   bool get isAdmin => role == 'admin';
   bool get isGuard => role == 'guarda';

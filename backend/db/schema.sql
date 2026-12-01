@@ -194,6 +194,7 @@ CREATE TABLE IF NOT EXISTS auditoria (
   detalles           JSONB
 );
 CREATE INDEX IF NOT EXISTS auditoria_realizado_idx ON auditoria(realizado_en DESC);
+CREATE INDEX IF NOT EXISTS auditoria_usuario_accion_idx ON auditoria(cuenta_usuario_id, accion, realizado_en DESC);
 
 -- ---------------------------------------------------------------------
 --  Registro de respaldos automáticos y manuales

@@ -537,6 +537,20 @@ test('reportes JSON y CSV, auditoría, dashboard y respaldo', async () => {
   assert.match(errRow.error, /No se envió por correo: Falta configurar EMAIL_ADMINS/);
 });
 
+test('auth: ingreso anterior al de la sesión actual', async () => {
+  const login = () => fetch(`${base}/auth/login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'guarda', password: 'guarda123' }),
+  }).then((r) => r.json());
+  await sql`DELETE FROM auditoria WHERE accion = 'login' AND cuenta_usuario_id = (SELECT id FROM cuenta_usuario WHERE usuario = 'guarda')`;
+  const first = await login();
+  assert.equal(first.user.previous_login_at, null);
+  const second = await login();
+  assert.ok(second.user.previous_login_at);
+  const me = await fetch(`${base}/auth/me`, { headers: { Authorization: `Bearer ${second.token}` } }).then((r) => r.json());
+  assert.equal(new Date(me.user.previous_login_at).getTime(), new Date(second.user.previous_login_at).getTime());
+});
+
 test('residentes: propietario o arrendatario', async () => {
   // Los datos de demostración traen de los dos tipos
   const owners = await api('GET', '/residents?filter=propietario');
