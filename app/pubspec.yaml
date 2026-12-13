@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Calendario, reloj y textos de los diálogos en español
+  flutter_localizations:
+    sdk: flutter
   http: ^1.2.2
   shared_preferences: ^2.3.2
   path_provider: ^2.1.4

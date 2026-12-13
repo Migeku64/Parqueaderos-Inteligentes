@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/session.dart';
 import 'core/theme.dart';
@@ -23,6 +24,10 @@ class ParqueaderoApp extends StatelessWidget {
       builder: (context, mode, _) => MaterialApp(
         title: 'Nueva Castilla Etapa 3 Parking',
         debugShowCheckedModeBanner: false,
+        // Todo en español de Colombia: calendario, reloj, botones de los diálogos
+        locale: const Locale('es', 'CO'),
+        supportedLocales: const [Locale('es', 'CO'), Locale('es')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: buildTheme(),
         darkTheme: buildTheme(brightness: Brightness.dark),
         themeMode: mode,
