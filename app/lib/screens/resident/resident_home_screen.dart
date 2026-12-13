@@ -123,7 +123,9 @@ class ResidentHomeScreen extends StatelessWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                '${fmtLongDate(d['next_draw_date'])}${left == null ? '' : ' · $left'}',
+                                '${fmtLongDate(d['next_draw_date'])}'
+                                '${asBool(d['next_draw_auto']) ? ' a las ${fmtHour(d['next_draw_time'])}' : ''}'
+                                '${left == null ? '' : ' · $left'}',
                                 style: const TextStyle(fontWeight: FontWeight.w700),
                               ),
                             ),

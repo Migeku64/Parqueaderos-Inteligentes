@@ -1,6 +1,5 @@
 // Ciclos (RF17), sorteo y asignación (RF03, UC-04), historial (RF10, UC-09).
 import { sql } from '../db.js';
-import { config } from '../config.js';
 import { HttpError, badRequest, conflict, notFound, required, intParam, isDate } from '../http.js';
 import { ADMIN, STAFF } from '../auth.js';
 import { audit, notify } from '../events.js';
@@ -11,6 +10,39 @@ import { spotsChanged } from './spots.js';
 
 const MIN_DAYS = 28; // ~1 mes de margen; el reglamento habla de 2 a 6 meses
 const MAX_DAYS = 186;
+
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/** '14:30' o '14:30:00' -> '14:30'; lanza 400 si no es una hora válida. */
+function drawTime(value, fallback = '08:00') {
+  if (value === undefined || value === null || value === '') return String(fallback).slice(0, 5);
+  const t = String(value).trim();
+  if (!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(t)) throw badRequest('Hora del sorteo inválida (formato HH:MM, de 00:00 a 23:59)');
+  return t.slice(0, 5);
+}
+
+/** '2026-12-18', '14:30' -> 'viernes, 18 de diciembre de 2026 a las 2:30 p. m.' */
+export function fmtDrawWhen(date, time) {
+  const [y, m, d] = String(date).slice(0, 10).split('-').map(Number);
+  const weekday = DIAS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  let text = `${weekday}, ${d} de ${MESES[m - 1]} de ${y}`;
+  if (time) {
+    const [h, min] = String(time).split(':').map(Number);
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    text += ` a las ${h12}:${String(min).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+  }
+  return text;
+}
+
+/** El sorteo se hace antes de que empiece el ciclo (o el mismo día). */
+function validateDrawDate(drawDate, start) {
+  if (!drawDate) return;
+  if (!isDate(drawDate)) throw badRequest('Fecha de sorteo inválida');
+  if (Date.parse(drawDate) > Date.parse(start)) {
+    throw badRequest('La fecha del sorteo debe ser antes del inicio del ciclo o el mismo día');
+  }
+}
 
 function validateDates(start, end) {
   if (!isDate(start) || !isDate(end)) throw badRequest('Fechas inválidas (formato AAAA-MM-DD)');
@@ -47,21 +79,22 @@ export default function cycleRoutes(r) {
     const b = ctx.body;
     required(b, ['name', 'start_date', 'end_date']);
     validateDates(b.start_date, b.end_date);
-    if (b.draw_date && !isDate(b.draw_date)) throw badRequest('Fecha de sorteo inválida');
+    validateDrawDate(b.draw_date, b.start_date);
+    const time = drawTime(b.draw_time);
     const [overlap] = await sql`
       SELECT id, nombre FROM ciclo WHERE estado <> 'cerrado'
         AND daterange(fecha_inicio, fecha_fin) && daterange(${b.start_date}::date, ${b.end_date}::date)`;
     if (overlap) throw conflict(`Las fechas se cruzan con el ciclo "${overlap.name}"`);
     const [c] = await sql`
-      INSERT INTO ciclo (nombre, fecha_inicio, fecha_fin, fecha_sorteo, sorteo_automatico)
-      VALUES (${b.name}, ${b.start_date}, ${b.end_date}, ${b.draw_date || null}, ${Boolean(b.auto_draw && b.draw_date)})
+      INSERT INTO ciclo (nombre, fecha_inicio, fecha_fin, fecha_sorteo, sorteo_automatico, hora_sorteo)
+      VALUES (${b.name}, ${b.start_date}, ${b.end_date}, ${b.draw_date || null}, ${Boolean(b.auto_draw && b.draw_date)}, ${time})
       RETURNING *`;
     await audit(null, ctx.user.id, 'crear_ciclo', 'ciclo', c.id, b);
     if (c.draw_date) {
       await notify({
         role: 'residente',
         title: 'Nuevo sorteo programado',
-        body: `El sorteo del ciclo "${c.name}" será el ${c.draw_date}${c.auto_draw ? ` a las ${config.autoDrawHour}:00` : ''}. Recuerde estar al día con la administración.`,
+        body: `El sorteo del ciclo "${c.name}" será el ${fmtDrawWhen(c.draw_date, c.auto_draw ? c.draw_time : null)}. Recuerde estar al día con la administración.`,
         kind: 'sorteo',
       });
     }
@@ -78,13 +111,25 @@ export default function cycleRoutes(r) {
     const end = b.end_date ?? c.end_date;
     validateDates(start, end);
     const drawDate = b.draw_date !== undefined ? b.draw_date || null : c.draw_date;
-    if (drawDate && !isDate(drawDate)) throw badRequest('Fecha de sorteo inválida');
+    validateDrawDate(drawDate, start);
+    const time = drawTime(b.draw_time, c.draw_time);
     const autoDraw = Boolean((b.auto_draw !== undefined ? b.auto_draw : c.auto_draw) && drawDate);
     const [u] = await sql`
       UPDATE ciclo SET nombre = ${b.name ?? c.name}, fecha_inicio = ${start}, fecha_fin = ${end},
-             fecha_sorteo = ${drawDate}, sorteo_automatico = ${autoDraw}
+             fecha_sorteo = ${drawDate}, sorteo_automatico = ${autoDraw}, hora_sorteo = ${time}
       WHERE id = ${id} RETURNING *`;
     await audit(null, ctx.user.id, 'editar_ciclo', 'ciclo', id, b);
+    // Si el sorteo aún no se ha hecho y cambió la fecha, la hora o si es automático, se avisa a los residentes
+    const before = `${c.draw_date ?? ''}|${String(c.draw_time ?? '').slice(0, 5)}|${Boolean(c.auto_draw)}`;
+    const after = `${u.draw_date ?? ''}|${String(u.draw_time ?? '').slice(0, 5)}|${Boolean(u.auto_draw)}`;
+    if (u.status === 'planeado' && !u.draw_done_at && u.draw_date && before !== after) {
+      await notify({
+        role: 'residente',
+        title: 'Sorteo reprogramado',
+        body: `El sorteo del ciclo "${u.name}" ahora será el ${fmtDrawWhen(u.draw_date, u.auto_draw ? u.draw_time : null)}. Recuerde estar al día con la administración.`,
+        kind: 'sorteo',
+      });
+    }
     return u;
   });
 

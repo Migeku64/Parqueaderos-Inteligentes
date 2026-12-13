@@ -59,6 +59,8 @@ export default function miscRoutes(r) {
       active_cycle: active || null,
       next_cycle: next || null,
       next_draw_date: next?.draw_date || null,
+      next_draw_time: next?.draw_date ? String(next.draw_time ?? '08:00').slice(0, 5) : null,
+      next_draw_auto: Boolean(next?.auto_draw),
       priority,
       history,
     };

@@ -629,6 +629,39 @@ test('sorteo automático en la fecha programada (una sola vez)', async () => {
   assert.ok(aud.data.some((a) => a.entity_id === auto.data.id));
 });
 
+test('sorteo automático a la hora elegida y aviso si se reprograma', async () => {
+  // Fecha de hoy en Colombia (la hora del sorteo es hora de Colombia)
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+  const c = await api('POST', '/cycles', {
+    name: 'Hora 2031', start_date: '2031-01-01', end_date: '2031-04-01', draw_date: hoy, draw_time: '23:59', auto_draw: true,
+  });
+  assert.equal(c.status, 201, JSON.stringify(c.data));
+  assert.equal(String(c.data.draw_time).slice(0, 5), '23:59');
+  const [aviso] = await sql`SELECT cuerpo FROM notificacion WHERE titulo = 'Nuevo sorteo programado' ORDER BY id DESC LIMIT 1`;
+  assert.match(aviso.body, /a las 11:59 p\. m\./);
+
+  // Todavía no es la hora: no se sortea
+  const antes = await api('POST', '/cycles/draws/run-scheduled', {});
+  assert.ok(!antes.data.done.some((d) => d.cycle_id === c.data.id));
+
+  // Se adelanta a las 00:00 de hoy: ya pasó la hora, así que se sortea; y los residentes reciben el aviso
+  const p = await api('PATCH', `/cycles/${c.data.id}`, { draw_time: '00:00' });
+  assert.equal(p.status, 200, JSON.stringify(p.data));
+  const [re] = await sql`SELECT cuerpo FROM notificacion WHERE titulo = 'Sorteo reprogramado' ORDER BY id DESC LIMIT 1`;
+  assert.match(re.body, /a las 12:00 a\. m\./);
+  const ahora = await api('POST', '/cycles/draws/run-scheduled', {});
+  assert.ok(ahora.data.done.some((d) => d.cycle_id === c.data.id));
+
+  // Validaciones: hora inválida y sorteo después del inicio del ciclo
+  const mala = await api('POST', '/cycles', { name: 'X', start_date: '2031-06-01', end_date: '2031-09-01', draw_date: '2031-05-20', draw_time: '25:00' });
+  assert.equal(mala.status, 400);
+  const tarde = await api('POST', '/cycles', { name: 'X', start_date: '2031-06-01', end_date: '2031-09-01', draw_date: '2031-06-10' });
+  assert.equal(tarde.status, 400);
+  // Sin hora queda a las 8:00 a. m., como antes
+  const def = await api('POST', '/cycles', { name: 'Def 2031', start_date: '2031-06-01', end_date: '2031-09-01', draw_date: '2031-05-25' });
+  assert.equal(String(def.data.draw_time).slice(0, 5), '08:00');
+});
+
 test('WebSocket en tiempo real recibe eventos', { skip: typeof WebSocket === 'undefined' && 'requiere Node 22+' }, async () => {
   const ws = new WebSocket(`${base.replace('http', 'ws')}/ws?token=${tokens.guarda}`);
   const events = [];

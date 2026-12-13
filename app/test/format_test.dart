@@ -25,6 +25,15 @@ void main() {
     expect(countdown('2026-11-20', hoy), isNull);
   });
 
+  test('hora del sorteo', () {
+    expect(fmtHour('08:00:00'), '8:00 a. m.');
+    expect(fmtHour('14:30'), '2:30 p. m.');
+    expect(fmtHour('00:05'), '12:05 a. m.');
+    expect(fmtHour('12:00'), '12:00 p. m.');
+    expect(fmtHour(null), '8:00 a. m.');
+    expect(parseHour('19:45:00'), (19, 45));
+  });
+
   test('último ingreso de un usuario', () {
     final ahora = DateTime(2026, 11, 29, 22, 15);
     expect(lastLogin(null, ahora), 'Nunca ha ingresado');

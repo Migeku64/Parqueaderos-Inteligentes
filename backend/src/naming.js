@@ -56,6 +56,7 @@ export const COLUMNS = {
   draw_date: 'fecha_sorteo',
   auto_draw: 'sorteo_automatico',
   draw_done_at: 'sorteo_ejecutado_en',
+  draw_time: 'hora_sorteo',
   cycle_id: 'ciclo_id',
   vehicle_id: 'vehiculo_id',
   parking_spot_id: 'celda_id',

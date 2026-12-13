@@ -41,7 +41,11 @@ class ResidentDrawsScreen extends StatelessWidget {
                       _box(turn, color: turn == 'ACTIVO' ? const Color(0xFF6BE04F) : const Color(0xFFDADADA)),
                       const SizedBox(height: 14),
                       _title('PRÓXIMO SORTEO'),
-                      _box(d['next_draw_date'] == null ? 'Por definir' : fmtLongDate(d['next_draw_date']),
+                      _box(
+                          d['next_draw_date'] == null
+                              ? 'Por definir'
+                              : '${fmtLongDate(d['next_draw_date'])}'
+                                  '${asBool(d['next_draw_auto']) ? '\n${fmtHour(d['next_draw_time'])}' : ''}',
                           color: const Color(0xFFDADADA), size: 16),
                       if (countdown(d['next_draw_date']) != null)
                         Padding(

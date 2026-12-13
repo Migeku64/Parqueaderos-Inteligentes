@@ -179,6 +179,8 @@ ALTER TABLE notificacion ADD COLUMN IF NOT EXISTS correo_enviado_en TIMESTAMPTZ;
 -- Sorteo automático: si está activo, el sorteo real se hace solo en la fecha programada
 ALTER TABLE ciclo ADD COLUMN IF NOT EXISTS sorteo_automatico   BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE ciclo ADD COLUMN IF NOT EXISTS sorteo_ejecutado_en TIMESTAMPTZ;
+-- Hora del sorteo automático (hora de Colombia); antes era siempre a las 8:00 a. m.
+ALTER TABLE ciclo ADD COLUMN IF NOT EXISTS hora_sorteo TIME NOT NULL DEFAULT '08:00';
 CREATE INDEX IF NOT EXISTS notificacion_usuario_idx ON notificacion(cuenta_usuario_id, creado_en DESC);
 
 -- ---------------------------------------------------------------------

@@ -125,7 +125,7 @@ class _CycleCard extends StatelessWidget {
           if (status == 'planeado' && asBool(cycle['auto_draw']) && cycle['draw_done_at'] == null && cycle['draw_date'] != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Pill('Sorteo automático: ${fmtDate(cycle['draw_date'])} · 8:00 a. m.', color: AppColors.blue),
+              child: Pill('Sorteo automático: ${fmtDate(cycle['draw_date'])} · ${fmtHour(cycle['draw_time'])}', color: AppColors.blue),
             ),
           if (cycle['draw_done_at'] != null)
             Padding(
@@ -253,6 +253,9 @@ Future<bool> showCycleForm(BuildContext context,
   DateTime end = existing != null ? (parseDate(existing['end_date']) ?? _addMonths(start, 4)) : _addMonths(start, 4);
   DateTime? draw = existing != null ? parseDate(existing['draw_date']) : start.subtract(const Duration(days: 7));
   bool autoDraw = existing != null ? asBool(existing['auto_draw']) : true;
+  final (h0, m0) = parseHour(existing?['draw_time']);
+  TimeOfDay drawTime = TimeOfDay(hour: h0, minute: m0);
+  String hhmm(TimeOfDay t) => '${two(t.hour)}:${two(t.minute)}';
   final name = TextEditingController(
       text: existing != null ? asStr(existing['name']) : 'Ciclo ${start.year}-${two(start.month)}');
   String? error;
@@ -275,9 +278,11 @@ Future<bool> showCycleForm(BuildContext context,
             );
         return AlertDialog(
           title: Text(existing == null ? 'Nuevo ciclo' : 'Editar ciclo'),
+          // Desplazable: en el celular el formulario no cabe completo en la pantalla
           content: SizedBox(
             width: 420,
-            child: Column(
+            child: SingleChildScrollView(
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(controller: name, decoration: inputDeco('Nombre del ciclo')),
@@ -295,13 +300,30 @@ Future<bool> showCycleForm(BuildContext context,
                   ],
                 ),
                 dateRow('Fecha del sorteo', draw, (d) => draw = d),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.access_time),
+                  title: const Text('Hora del sorteo'),
+                  subtitle: Text(fmtHour(hhmm(drawTime))),
+                  trailing: const Icon(Icons.edit),
+                  onTap: () async {
+                    final t = await showTimePicker(
+                      context: ctx,
+                      initialTime: drawTime,
+                      helpText: 'Hora del sorteo',
+                      cancelText: 'Cancelar',
+                      confirmText: 'Aceptar',
+                    );
+                    if (t != null) setState(() => drawTime = t);
+                  },
+                ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   secondary: const Icon(Icons.schedule),
                   title: const Text('Sorteo automático'),
                   subtitle: Text(draw == null
                       ? 'Defina primero la fecha del sorteo'
-                      : 'El sorteo real se hará solo el ${fmtLongDate(isoDate(draw!))} a las 8:00 a. m.'),
+                      : 'El sorteo real se hará solo el ${fmtLongDate(isoDate(draw!))} a las ${fmtHour(hhmm(drawTime))}'),
                   value: autoDraw && draw != null,
                   onChanged: draw == null ? null : (v) => setState(() => autoDraw = v),
                 ),
@@ -311,6 +333,7 @@ Future<bool> showCycleForm(BuildContext context,
                     child: Text(error!, style: const TextStyle(color: AppColors.red)),
                   ),
               ],
+            ),
             ),
           ),
           actions: [
@@ -322,6 +345,7 @@ Future<bool> showCycleForm(BuildContext context,
                   'start_date': isoDate(start),
                   'end_date': isoDate(end),
                   'draw_date': draw == null ? null : isoDate(draw!),
+                  'draw_time': hhmm(drawTime),
                   'auto_draw': autoDraw && draw != null,
                 };
                 try {
@@ -534,7 +558,7 @@ class _DrawScreenState extends State<DrawScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: Text(
-                        'Este ciclo tiene sorteo automático el ${fmtLongDate(widget.cycle['draw_date'])} a las 8:00 a. m. '
+                        'Este ciclo tiene sorteo automático el ${fmtLongDate(widget.cycle['draw_date'])} a las ${fmtHour(widget.cycle['draw_time'])} '
                         'Si hace el sorteo real antes, el automático ya no se ejecuta.',
                         style: const TextStyle(color: AppColors.muted),
                       ),

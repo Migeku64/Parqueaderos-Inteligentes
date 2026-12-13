@@ -60,6 +60,22 @@ String? countdown(dynamic v, [DateTime? now]) {
 
 String two(int n) => n.toString().padLeft(2, '0');
 
+/// Hora del sorteo: '08:00' o '14:30:00' -> '8:00 a. m.' / '2:30 p. m.'; null o vacío -> '8:00 a. m.'
+String fmtHour(dynamic v) {
+  final s = asStr(v, '08:00');
+  final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(s);
+  if (m == null) return '8:00 a. m.';
+  final h = int.parse(m.group(1)!);
+  final h12 = h % 12 == 0 ? 12 : h % 12;
+  return '$h12:${m.group(2)} ${h < 12 ? 'a. m.' : 'p. m.'}';
+}
+
+/// '14:30' -> TimeOfDay-like (hora, minuto); por defecto 8:00
+(int, int) parseHour(dynamic v) {
+  final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(asStr(v, '08:00'));
+  return m == null ? (8, 0) : (int.parse(m.group(1)!), int.parse(m.group(2)!));
+}
+
 /// Ingreso anterior del usuario que tiene la sesión abierta, para el menú de su perfil:
 /// «Ingreso anterior: hace 3 h» o «Este es su primer ingreso».
 String previousLogin(dynamic v, [DateTime? now]) {

@@ -72,7 +72,7 @@ export async function runScheduledDraws() {
       AND c.sorteo_automatico
       AND c.fecha_sorteo IS NOT NULL
       AND c.sorteo_ejecutado_en IS NULL
-      AND (now() AT TIME ZONE ${config.timezone}) >= c.fecha_sorteo + make_interval(hours => ${config.autoDrawHour})
+      AND (now() AT TIME ZONE ${config.timezone}) >= c.fecha_sorteo + c.hora_sorteo
       AND NOT EXISTS (SELECT 1 FROM asignacion a WHERE a.ciclo_id = c.id AND a.metodo = 'sorteo' AND a.estado <> 'cancelada')
     ORDER BY c.fecha_sorteo`;
   const done = [];
