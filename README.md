@@ -1,4 +1,4 @@
-# Parqueadero Comunitario – Nueva Castilla Etapa 3
+# Nueva Castilla Etapa 3 Parking
 
 Sistema para la gestión y asignación de parqueaderos comunitarios (trabajo de grado, Ingeniería de Software – UMB).
 
@@ -9,6 +9,25 @@ Sistema para la gestión y asignación de parqueaderos comunitarios (trabajo de 
 | Base de datos | PostgreSQL 14+ | `backend/db/schema.sql` |
 
 Roles: **Administrador**, **Guarda de seguridad** y **Residente** (Tabla 1 del documento).
+
+## Equipo
+
+| Integrante | Parte del proyecto |
+|---|---|
+| **Ariadna Cardona Martínez** | La aplicación, la portería (control de acceso) y la integración de todo |
+| **Julián Mauricio Montoya Rodríguez** | La administración (residentes, ciclos, reportes, usuarios) y el frontend en Flutter |
+| **Miguel Ángel Pinilla Báez** | El backend (API en Node.js, tiempo real, respaldos) y la base de datos en PostgreSQL |
+
+## Novedades
+
+- **Hora del sorteo configurable:** cada ciclo tiene fecha **y hora** de sorteo (antes siempre a las 8:00 a. m.). Si se cambian, los residentes reciben el aviso «Sorteo reprogramado».
+- **Propietario o arrendatario:** cada residente se marca como uno u otro, con filtros en *Residentes*.
+- **Último ingreso:** en *Usuarios* se ve el último ingreso de cada cuenta y el filtro «Nunca han ingresado»; en el menú del perfil cada usuario ve su **ingreso anterior**.
+- **Notificaciones:** deslizar a la izquierda las marca como leídas y a la derecha las borra.
+- **Respaldo automático por fecha:** se hace cuando pasan 24 horas desde el último (el plan gratuito de Render apaga el servidor sin uso); si el correo falla, la app muestra el motivo.
+- **Control de acceso:** sugerencias de placas (con flechas ↑ ↓), destello verde o rojo, sonido de confirmación o rechazo y contador de «Vehículos dentro ahora».
+- **Deudas:** filtro «Con deuda», botón «Marcar al día» y alerta a la administración si un residente con celda entra en deuda.
+- **Celdas:** se puede eliminar una celda con historial desde la app, con confirmación.
 
 ---
 
@@ -21,7 +40,8 @@ Roles: **Administrador**, **Guarda de seguridad** y **Residente** (Tabla 1 del d
 3. En Android Studio: **File → Settings → Plugins → Marketplace**, busque **Flutter**, instálelo (instala también Dart) y reinicie.
 4. **Node.js 20 o superior** → https://nodejs.org
 5. **PostgreSQL** (ustedes ya lo usan con pgAdmin 4).
-6. Solo para la versión de Windows: **Visual Studio 2022 Community** con la carga de trabajo *"Desarrollo para el escritorio con C++"*.
+6. Solo para la versión de Windows: **Visual Studio Community** (2022 o 2026) con la carga de trabajo *"Desarrollo para el escritorio con C++"*.
+   Si también tiene SQL Server Management Studio, desinstálelo antes de compilar: Flutter lo confunde con Visual Studio.
 
 ---
 
@@ -112,11 +132,11 @@ y ejecuta las pruebas del backend. Los archivos se descargan en la pestaña **Ac
 **Administrador**
 - *Inicio*: celdas libres/ocupadas, entradas del día, ingresos rechazados, avance del ciclo, gráfico de 7 días.
 - *Mapa*: las 50 celdas en tiempo real (libre / asignada / ocupada / inactiva); asignar o cancelar manualmente.
-- *Residentes*: registrar, editar, buscar por cédula, nombre, casa o placa; vehículos; deuda; puntaje administrativo; historial.
-- *Ciclos y sorteos*: crear ciclos de 2 a 6 meses, **simular el sorteo**, revisar/ajustar y confirmar, activar y finalizar ciclos.
+- *Residentes*: registrar, editar, buscar por cédula, nombre, casa o placa; propietario o arrendatario; vehículos; deuda y «Marcar al día»; puntaje administrativo; historial.
+- *Ciclos y sorteos*: crear ciclos de 2 a 6 meses con **fecha y hora del sorteo**, sorteo automático, **simular el sorteo**, revisar/ajustar y confirmar, activar y finalizar ciclos.
 - *Control de acceso* y *Movimientos*: igual que el guarda, más el historial completo.
 - *Reportes*: ocupación, cumplimiento de ciclos, historial de asignaciones, entradas y salidas; **exportar a CSV (Excel)**.
-- *Usuarios*: crear cuentas, cambiar roles, bloquear/desbloquear, restablecer contraseñas.
+- *Usuarios*: crear cuentas, cambiar roles, bloquear/desbloquear, restablecer contraseñas y ver el último ingreso de cada cuenta.
 - *Auditoría y respaldos*: registro de todas las acciones y copias de seguridad automáticas.
 
 **Guarda de seguridad**
@@ -173,7 +193,7 @@ una notificación con el resultado. Código: `backend/src/services/draw.js`.
 | RF17 Gestión de ciclos | Ciclos y sorteos · `/cycles` |
 | RF18 Bloqueo de usuarios | Automático a los 5 intentos fallidos + manual |
 | RF19 Exportación de reportes | Botón "Exportar CSV" |
-| RF20 Respaldo automático | Cada 24 h (configurable) + "Respaldar ahora" |
+| RF20 Respaldo automático | Cuando pasan 24 h desde el último + "Respaldar ahora" |
 | RNF04 Multiplataforma | Flutter: Android, iOS, Windows |
 | RNF09 Control por roles | `requireRole` en la API + menús por rol |
 | Lectura automática de placas | `POST /movements/reader` para cámaras ANPR (header `X-Device-Key`) |
@@ -230,9 +250,9 @@ contraseña, ciclo por terminar y falla del respaldo automático.
 ```bash
 cd backend
 # usa una base separada para no borrar sus datos
-DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 15 pruebas de integración
+DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 23 pruebas de integración
 cd ../app
-flutter test
+flutter test   # 12 pruebas
 ```
 En Windows (PowerShell): `$env:DATABASE_URL="postgres://..."; npm test`.
 
