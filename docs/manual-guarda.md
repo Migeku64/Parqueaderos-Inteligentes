@@ -1,0 +1,11 @@
+# Manual del guarda
+
+1. Inicie sesión con su usuario. La primera vez acepte el aviso de privacidad.
+2. En **Control de acceso**, escriba la placa. La app sugiere las placas registradas; puede elegirlas con las flechas
+   ↑ ↓ y Enter.
+3. Pulse **ENTRADA** o **SALIDA**:
+   - **Autorizado:** la pantalla destella en verde, suena la confirmación y se indica la celda.
+   - **Rechazado:** destella en rojo, suena una alerta, se registra el intento y se avisa a la administración.
+4. Arriba se ve el contador «Vehículos dentro ahora» y las celdas libres.
+5. **Solo consultar placa** muestra el estado sin registrar nada.
+6. En **Mapa** y **Movimientos** puede revisar las celdas y el historial.
