@@ -8,7 +8,8 @@
 | App | 13 | `cd app` y `flutter test` |
 
 Las pruebas del servidor recorren las reglas contra una base real: sorteo e IPA, permisos por rol, entradas y
-salidas, bloqueo, respaldos, notificaciones, sorteo automático a la hora programada, aviso de privacidad y reportes.
+salidas, bloqueo, respaldos, notificaciones, sorteo automático a la hora programada, aviso de privacidad y reportes. Una prueba verifica que el último día de la gráfica del Inicio sea hoy en hora de
+Colombia, aunque la base trabaje en UTC.
 
 ## Tiempo de respuesta (RNF 03)
 
