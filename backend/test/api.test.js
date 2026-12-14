@@ -457,6 +457,7 @@ test('vista del residente', async () => {
   assert.equal(me.data.resident.full_name, 'Mauricio Salazar');
   assert.ok(['ACTIVO', 'INACTIVO', 'PRÓXIMO'].includes(me.data.turn_status));
   assert.ok(me.data.vehicles.length >= 1);
+  assert.ok(['propietario', 'arrendatario'].includes(me.data.resident.resident_type));
 });
 
 test('reportes JSON y CSV, auditoría, dashboard y respaldo', async () => {
@@ -465,6 +466,10 @@ test('reportes JSON y CSV, auditoría, dashboard y respaldo', async () => {
     assert.equal(r.status, 200, `${t}: ${JSON.stringify(r.data)}`);
     assert.ok(Array.isArray(r.data.rows));
   }
+  // El historial de asignaciones dice si cada residente es propietario o arrendatario
+  const asig = await api('GET', '/reports/asignaciones');
+  assert.ok(asig.data.columns.some((c) => c.key === 'resident_type'));
+  assert.ok(asig.data.rows.every((row) => ['Propietario', 'Arrendatario'].includes(row.resident_type)));
   const csv = await api('GET', '/reports/movimientos?format=csv');
   assert.equal(typeof csv.data, 'string');
   assert.ok(csv.data.includes('Placa'));

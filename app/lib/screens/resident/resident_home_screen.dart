@@ -54,6 +54,7 @@ class ResidentHomeScreen extends StatelessWidget {
                       const SizedBox(height: 16),
                       _row('ESTADO', asStr(r['status']) == 'activo' ? 'RESIDENTE' : 'INACTIVO'),
                       _row('CASA', asStr(r['house'])),
+                      _row('TIPO', asStr(r['resident_type']) == 'arrendatario' ? 'ARRENDATARIO' : 'PROPIETARIO'),
                       _row('TURNO', turn,
                           valueColor: turn == 'ACTIVO'
                               ? AppColors.green

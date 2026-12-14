@@ -78,6 +78,7 @@ const REPORTS = {
       { key: 'spot_code', label: 'Celda' },
       { key: 'full_name', label: 'Residente' },
       { key: 'house', label: 'Casa' },
+      { key: 'resident_type', label: 'Propietario / arrendatario' },
       { key: 'plate', label: 'Placa' },
       { key: 'method', label: 'Método' },
       { key: 'ipa_score', label: 'IPA' },
@@ -88,6 +89,7 @@ const REPORTS = {
     run: (f) => sql`
       SELECT c.nombre AS cycle_name, s.codigo AS spot_code, r.nombre_completo,
              CASE WHEN h.bloque = '' THEN h.numero ELSE h.bloque || '-' || h.numero END AS house,
+             initcap(r.tipo_residente) AS tipo_residente,
              v.placa, pa.metodo, pa.puntaje_ipa, pa.estado, pa.asignado_en, pa.liberado_en
       FROM asignacion pa
       JOIN ciclo c ON c.id = pa.ciclo_id JOIN celda s ON s.id = pa.celda_id

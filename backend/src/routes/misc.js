@@ -46,6 +46,7 @@ export default function miscRoutes(r) {
         id: res.id,
         full_name: res.full_name,
         house: res.house,
+        resident_type: res.resident_type,
         document_number: res.document_number,
         phone: res.phone,
         email: res.email,

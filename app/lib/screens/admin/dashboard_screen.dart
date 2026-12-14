@@ -106,7 +106,22 @@ class DashboardScreen extends StatelessWidget {
                   label: const Text('Ver ciclos'),
                 ),
                 child: active == null
-                    ? const Text('No hay un ciclo activo. Cree y active uno en "Ciclos y sorteos".')
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('No hay un ciclo activo.'),
+                          const SizedBox(height: 6),
+                          // Si ya hay un ciclo planeado, se muestra cuándo es su sorteo y qué falta
+                          Text(
+                            next == null
+                                ? 'Cree uno en "Ciclos y sorteos".'
+                                : next['draw_done_at'] != null
+                                    ? 'Próximo ciclo: ${asStr(next['name'])} · el sorteo ya se hizo; actívelo en "Ciclos y sorteos".'
+                                    : 'Próximo ciclo: ${asStr(next['name'])} · ${_nextDraw(next)}',
+                            style: const TextStyle(color: AppColors.muted),
+                          ),
+                        ],
+                      )
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -130,7 +145,7 @@ class DashboardScreen extends StatelessWidget {
                           if (next != null) ...[
                             const Divider(height: 24),
                             Text(
-                              'Próximo ciclo: ${asStr(next['name'])} · sorteo ${fmtLongDate(next['draw_date'])}',
+                              'Próximo ciclo: ${asStr(next['name'])} · ${_nextDraw(next)}',
                               style: const TextStyle(color: AppColors.muted),
                             ),
                           ],
@@ -248,4 +263,11 @@ class _WeekChart extends StatelessWidget {
       ],
     );
   }
+}
+
+/// «sorteo el viernes, 18 de diciembre de 2026 a las 8:00 a. m. (automático)» o «sorteo sin fecha definida»
+String _nextDraw(Map<String, dynamic> c) {
+  if (c['draw_date'] == null) return 'sorteo sin fecha definida';
+  final auto = asBool(c['auto_draw']);
+  return 'sorteo el ${fmtLongDate(c['draw_date'])}${auto ? ' a las ${fmtHour(c['draw_time'])} (automático)' : ''}';
 }
