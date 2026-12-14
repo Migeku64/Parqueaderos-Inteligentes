@@ -144,7 +144,7 @@ y ejecuta las pruebas del backend. Los archivos se descargan en la pestaña **Ac
   le indica el número de celda y, si no está autorizado, registra el intento y alerta a la administración.
 
 **Residente**
-- *Mi parqueadero*: estado, casa, vehículo, turno (ACTIVO / PRÓXIMO / INACTIVO) y celda (como el mockup).
+- *Mi parqueadero*: estado, casa, propietario o arrendatario, vehículo, turno (ACTIVO / PRÓXIMO / INACTIVO), celda y próximo sorteo.
 - *Sorteos*: turno actual, fecha del próximo sorteo, lote en uso, **su IPA y posición estimada**, historial.
 - *Disponibilidad*: mapa de celdas sin datos personales de otros residentes.
 - *Ayuda*: preguntas frecuentes.
@@ -173,30 +173,34 @@ una notificación con el resultado. Código: `backend/src/services/draw.js`.
 
 ## 6. Correspondencia con los requerimientos del documento
 
+La numeración es la misma del documento (Anexo 10). El detalle está en [docs/requerimientos-funcionales.md](docs/requerimientos-funcionales.md)
+y [docs/requerimientos-no-funcionales.md](docs/requerimientos-no-funcionales.md).
+
 | Requerimiento | Dónde está |
 |---|---|
-| RF01 Gestión de residentes | Residentes · `POST/PUT /residents` |
-| RF02 Registro de vehículos | Ficha del residente · `/residents/:id/vehicles` |
-| RF03 Asignación automática | Ciclos y sorteos · `/cycles/:id/draw` |
-| RF04 Disponibilidad en tiempo real | Mapa · `GET /spots` + WebSocket `/ws` |
-| RF05 / RF06 Ingreso y salida | Control de acceso · `POST /movements` |
-| RF07 Usuarios y roles | Usuarios · `/users` |
-| RF08 Reportes administrativos | Reportes · `/reports/:tipo` |
-| RF09 Validación de disponibilidad | Restricciones únicas en BD + validación en sorteo y entradas |
-| RF10 Historial de asignaciones | Ficha del residente, asignaciones por ciclo · `/assignments` |
-| RF11 Autenticación | Login · `/auth/login` (JWT, contraseñas con scrypt) |
-| RF12 Recuperación de credenciales | "¿Olvidó su contraseña?" + Restablecer en Usuarios |
-| RF13 Notificaciones automáticas | Campana 🔔 · sorteos, fin de ciclo (7 días antes), alertas |
-| RF14 Dashboard | Inicio (administrador) · `/dashboard` |
-| RF15 Auditoría | Auditoría y respaldos · `/audit` |
-| RF16 Monitoreo de ocupados | Mapa + tiempo real |
-| RF17 Gestión de ciclos | Ciclos y sorteos · `/cycles` |
-| RF18 Bloqueo de usuarios | Automático a los 5 intentos fallidos + manual |
-| RF19 Exportación de reportes | Botón "Exportar CSV" |
-| RF20 Respaldo automático | Cuando pasan 24 h desde el último + "Respaldar ahora" |
-| RNF04 Multiplataforma | Flutter: Android, iOS, Windows |
-| RNF09 Control por roles | `requireRole` en la API + menús por rol |
-| Lectura automática de placas | `POST /movements/reader` para cámaras ANPR (header `X-Device-Key`) |
+| RF 01 Registro de residentes | Residentes · `POST/PUT /residents` |
+| RF 02 Registro de vehículos | Ficha del residente · `/residents/:id/vehicles` |
+| RF 03 Gestión de asignaciones | Ciclos y sorteos · `/cycles/:id/draw`, `/assignments` |
+| RF 04 Consulta de disponibilidad | Mapa · `GET /spots` + WebSocket `/ws` |
+| RF 05 Registro de entradas y salidas | Control de acceso · `POST /movements` |
+| RF 06 Generación de reportes | Reportes · `/reports/:tipo` |
+| RF 07 Gestión de usuarios | Usuarios · `/users` |
+| RF 08 Validación de disponibilidad | Restricciones únicas en la base + validación en el sorteo y en las entradas |
+| RF 09 Consulta de historial | Movimientos, asignaciones y sorteos del residente |
+| RF 10 Respaldo automático | Cuando pasan 24 h desde el último + «Respaldar ahora» |
+| RF 11 Inicio de sesión | Login · `/auth/login` (JWT, contraseñas con scrypt) |
+| RF 12 Recuperación de contraseña | «¿Olvidó su contraseña?» + Restablecer en Usuarios |
+| RF 13 Notificaciones automáticas | Campana 🔔 · sorteo, resultado, inicio y fin del ciclo, alertas |
+| RF 14 Dashboard administrativo | Inicio (administrador) · `/dashboard` |
+| RF 15 Auditoría | Auditoría y respaldos · `/audit` |
+| RF 16 Parqueaderos ocupados | Mapa en tiempo real |
+| RF 17 Gestión de ciclos | Ciclos y sorteos · `/cycles` (fecha y hora del sorteo) |
+| RF 18 Bloqueo de usuarios | Automático a los 5 intentos fallidos + manual |
+| RF 19 Exportación de reportes | PDF, Excel y CSV |
+| RF 20 Registro de actividad | Auditoría, respaldos y notificaciones |
+| RNF 04 Compatibilidad móvil | Flutter: Android, iOS y Windows |
+| RNF 09 Control de roles | `requireRole` en la API + menús por rol |
+| Adicional: lectura automática de placas | `POST /movements/reader` para cámaras lectoras de placas (encabezado `X-Device-Key`) |
 
 ---
 
@@ -250,9 +254,9 @@ contraseña, ciclo por terminar y falla del respaldo automático.
 ```bash
 cd backend
 # usa una base separada para no borrar sus datos
-DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 23 pruebas de integración
+DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 24 pruebas de integración
 cd ../app
-flutter test   # 12 pruebas
+flutter test   # 13 pruebas
 ```
 En Windows (PowerShell): `$env:DATABASE_URL="postgres://..."; npm test`.
 
@@ -272,10 +276,10 @@ app/
   lib/core/                API, sesión, tiempo real, formato, tema
   lib/screens/admin/       pantallas del administrador
   lib/screens/guard/       control de acceso
-  lib/screens/resident/    pantallas del residente (mockups)
+  lib/screens/resident/    pantallas del residente
   lib/screens/shared/      mapa, movimientos, notificaciones
 ```
 
-Autores: Ariadna Cardona Martinez, Julian Mauricio Montoya Rodriguez y Miguel Angel Pinilla Baez.
+Autores: Ariadna Cardona Martínez, Julián Mauricio Montoya Rodríguez y Miguel Ángel Pinilla Báez.
 
-Trabajo de grado - Ingenieria de Software - Universidad Manuela Beltran, 2026.
+Trabajo de grado · Ingeniería de Software · Universidad Manuela Beltrán, 2026.
