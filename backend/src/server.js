@@ -3,6 +3,7 @@ import { config } from './config.js';
 import { sql } from './db.js';
 import { runDueBackup } from './services/backup.js';
 import { notify } from './events.js';
+import { fmtFecha } from './fechas.js';
 import { runScheduledDraws } from './services/drawRunner.js';
 import { runScheduledAuditReport } from './services/auditReport.js';
 
@@ -52,13 +53,13 @@ async function cycleReminders() {
       await notify({
         residentIds: rows.map((x) => x.resident_id),
         title: 'Su ciclo de parqueadero está por terminar',
-        body: `El ciclo "${c.name}" finaliza el ${c.end_date}.`,
+        body: `El ciclo "${c.name}" finaliza el ${fmtFecha(c.end_date)}.`,
         kind: `fin_ciclo_${c.id}`,
       });
       await notify({
         role: 'admin',
         title: `El ciclo "${c.name}" termina pronto`,
-        body: `Finaliza el ${c.end_date}. Recuerde programar el próximo sorteo.`,
+        body: `Finaliza el ${fmtFecha(c.end_date)}. Recuerde programar el próximo sorteo.`,
         kind: `fin_ciclo_${c.id}`,
       });
     }
@@ -69,16 +70,22 @@ async function cycleReminders() {
 setTimeout(cycleReminders, 10_000).unref();
 setInterval(cycleReminders, 6 * HOUR).unref();
 
-// Sorteo automático en la fecha programada (se revisa al iniciar y cada 15 minutos)
+// Sorteo automático en la fecha y hora programadas (se revisa al iniciar y cada minuto,
+// para que caiga a la hora exacta; si una revisión sigue en curso, la siguiente espera)
+let drawsRunning = false;
 async function scheduledDraws() {
+  if (drawsRunning) return;
+  drawsRunning = true;
   try {
     await runScheduledDraws();
   } catch (err) {
     console.error('[sorteo automático]', err.message);
+  } finally {
+    drawsRunning = false;
   }
 }
 setTimeout(scheduledDraws, 15_000).unref();
-setInterval(scheduledDraws, 15 * 60_000).unref();
+setInterval(scheduledDraws, 60_000).unref();
 
 // Informe semanal de auditoría para la administración (se revisa al iniciar y cada hora)
 async function auditReport() {

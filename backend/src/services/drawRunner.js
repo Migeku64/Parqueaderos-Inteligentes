@@ -4,6 +4,7 @@ import { config } from '../config.js';
 import { audit, notify } from '../events.js';
 import { broadcast } from '../ws.js';
 import { confirmDraw } from './draw.js';
+import { fmtFecha } from '../fechas.js';
 import { spotsChanged } from '../routes/spots.js';
 
 /**
@@ -26,7 +27,7 @@ export async function runDraw({ cycleId, mode = 'ponderado', proposal, userId = 
         {
           residentIds: [a.resident_id],
           title: '¡Resultado del sorteo: le fue asignada una celda!',
-          body: `Celda ${a.spot_code} para el vehículo ${a.plate} en el ciclo "${res.cycle.name}" (${res.cycle.start_date} a ${res.cycle.end_date}).`,
+          body: `Celda ${a.spot_code} para el vehículo ${a.plate} en el ciclo "${res.cycle.name}" (${fmtFecha(res.cycle.start_date)} a ${fmtFecha(res.cycle.end_date)}).`,
           kind: 'sorteo',
         },
         tx,

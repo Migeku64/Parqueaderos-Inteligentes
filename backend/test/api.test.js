@@ -638,7 +638,7 @@ test('sorteo automático a la hora elegida y aviso si se reprograma', async () =
   assert.equal(c.status, 201, JSON.stringify(c.data));
   assert.equal(String(c.data.draw_time).slice(0, 5), '23:59');
   const [aviso] = await sql`SELECT cuerpo FROM notificacion WHERE titulo = 'Nuevo sorteo programado' ORDER BY id DESC LIMIT 1`;
-  assert.match(aviso.body, /a las 11:59 p\. m\./);
+  assert.match(aviso.body, /el \d{2}\/\d{2}\/\d{4} a las 11:59 p\. m\. Recuerde/);
 
   // Todavía no es la hora: no se sortea
   const antes = await api('POST', '/cycles/draws/run-scheduled', {});
@@ -648,7 +648,8 @@ test('sorteo automático a la hora elegida y aviso si se reprograma', async () =
   const p = await api('PATCH', `/cycles/${c.data.id}`, { draw_time: '00:00' });
   assert.equal(p.status, 200, JSON.stringify(p.data));
   const [re] = await sql`SELECT cuerpo FROM notificacion WHERE titulo = 'Sorteo reprogramado' ORDER BY id DESC LIMIT 1`;
-  assert.match(re.body, /a las 12:00 a\. m\./);
+  assert.match(re.body, /a las 12:00 a\. m\. Recuerde/);
+  assert.ok(!re.body.includes('m..'), 'sin doble punto');
   const ahora = await api('POST', '/cycles/draws/run-scheduled', {});
   assert.ok(ahora.data.done.some((d) => d.cycle_id === c.data.id));
 

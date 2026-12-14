@@ -7,12 +7,10 @@ import { broadcast } from '../ws.js';
 import { previewDraw, getCycle, evaluateResidents } from '../services/draw.js';
 import { runDraw, runScheduledDraws } from '../services/drawRunner.js';
 import { spotsChanged } from './spots.js';
+import { fmtFecha, fmtSorteo, conPunto } from '../fechas.js';
 
 const MIN_DAYS = 28; // ~1 mes de margen; el reglamento habla de 2 a 6 meses
 const MAX_DAYS = 186;
-
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 /** '14:30' o '14:30:00' -> '14:30'; lanza 400 si no es una hora válida. */
 function drawTime(value, fallback = '08:00') {
@@ -20,19 +18,6 @@ function drawTime(value, fallback = '08:00') {
   const t = String(value).trim();
   if (!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(t)) throw badRequest('Hora del sorteo inválida (formato HH:MM, de 00:00 a 23:59)');
   return t.slice(0, 5);
-}
-
-/** '2026-12-18', '14:30' -> 'viernes, 18 de diciembre de 2026 a las 2:30 p. m.' */
-export function fmtDrawWhen(date, time) {
-  const [y, m, d] = String(date).slice(0, 10).split('-').map(Number);
-  const weekday = DIAS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-  let text = `${weekday}, ${d} de ${MESES[m - 1]} de ${y}`;
-  if (time) {
-    const [h, min] = String(time).split(':').map(Number);
-    const h12 = h % 12 === 0 ? 12 : h % 12;
-    text += ` a las ${h12}:${String(min).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
-  }
-  return text;
 }
 
 /** El sorteo se hace antes de que empiece el ciclo (o el mismo día). */
@@ -94,7 +79,7 @@ export default function cycleRoutes(r) {
       await notify({
         role: 'residente',
         title: 'Nuevo sorteo programado',
-        body: `El sorteo del ciclo "${c.name}" será el ${fmtDrawWhen(c.draw_date, c.auto_draw ? c.draw_time : null)}. Recuerde estar al día con la administración.`,
+        body: `El sorteo del ciclo "${c.name}" será el ${conPunto(fmtSorteo(c.draw_date, c.auto_draw ? c.draw_time : null))} Recuerde estar al día con la administración.`,
         kind: 'sorteo',
       });
     }
@@ -126,7 +111,7 @@ export default function cycleRoutes(r) {
       await notify({
         role: 'residente',
         title: 'Sorteo reprogramado',
-        body: `El sorteo del ciclo "${u.name}" ahora será el ${fmtDrawWhen(u.draw_date, u.auto_draw ? u.draw_time : null)}. Recuerde estar al día con la administración.`,
+        body: `El sorteo del ciclo "${u.name}" ahora será el ${conPunto(fmtSorteo(u.draw_date, u.auto_draw ? u.draw_time : null))} Recuerde estar al día con la administración.`,
         kind: 'sorteo',
       });
     }
@@ -162,7 +147,7 @@ export default function cycleRoutes(r) {
     await notify({
       residentIds: winners.map((w) => w.resident_id),
       title: 'Su turno de parqueadero comenzó',
-      body: `El ciclo "${u.name}" está activo hasta el ${u.end_date}.`,
+      body: `El ciclo "${u.name}" está activo hasta el ${fmtFecha(u.end_date)}.`,
       kind: 'ciclo',
     });
     spotsChanged();
