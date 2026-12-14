@@ -34,7 +34,7 @@ class DashboardScreen extends StatelessWidget {
             footnote: 'Ocupación ${asInt(d['occupancy_rate'])}%',
             tooltip: 'Ver las celdas libres en el mapa',
             compact: !wide,
-            onTap: () => goToSection('Mapa', filter: 'libre'),
+            onTap: () => goToSection('Mapa', filter: 'sin_carro'),
           ),
           StatCard(
             label: 'Vehículos dentro',

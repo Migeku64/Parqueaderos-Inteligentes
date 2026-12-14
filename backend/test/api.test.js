@@ -488,6 +488,11 @@ test('reportes JSON y CSV, auditoría, dashboard y respaldo', async () => {
   assert.equal(bad.status, 400);
 
   const dash = await api('GET', '/dashboard');
+  // Los días van en hora de Colombia: el último día de la gráfica es hoy en Bogotá
+  const hoyBogota = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+  assert.equal(dash.data.entries_last_7_days.at(-1).day, hoyBogota);
+  const [tz] = await sql`SELECT current_setting('TimeZone') AS tz`;
+  assert.equal(tz.tz, 'America/Bogota');
   assert.equal(dash.data.spots.total, 53);
   assert.equal(dash.data.entries_last_7_days.length, 7);
 

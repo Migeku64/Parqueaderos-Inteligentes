@@ -11,7 +11,7 @@ import '../admin/residents_screen.dart' show pickResident;
 class SpotsMapScreen extends StatefulWidget {
   const SpotsMapScreen({super.key, this.initialFilter});
 
-  /// Estado con el que se abre el mapa: libre, asignada, ocupada o inactiva
+  /// Estado con el que se abre el mapa: libre, asignada, ocupada, inactiva o sin_carro (libre + asignada)
   final String? initialFilter;
 
   @override
@@ -38,7 +38,10 @@ class _SpotsMapScreenState extends State<SpotsMapScreen> {
         // «casa 150», «Casa 150» o «150» buscan la casa 150
         final house = _query.trim().toLowerCase().replaceFirst(RegExp(r'^casa\s*'), '');
         final visible = spots.where((s) {
-          if (_filter != 'todas' && asStr(s['state']) != _filter) return false;
+          final st = asStr(s['state']);
+          // «sin_carro» (desde «Celdas libres» del Inicio): las que no tienen carro dentro
+          if (_filter == 'sin_carro' && st != 'libre' && st != 'asignada') return false;
+          if (_filter != 'todas' && _filter != 'sin_carro' && st != _filter) return false;
           if (q.isEmpty) return true;
           return asStr(s['code']).contains(q) ||
               asStr(s['plate']).contains(q) ||
@@ -55,7 +58,8 @@ class _SpotsMapScreenState extends State<SpotsMapScreen> {
               SliverToBoxAdapter(
                 child: PageHeader(
                   title: user.isResident ? 'Disponibilidad' : 'Mapa de parqueaderos',
-                  subtitle: '${counts['libre']} libres · ${counts['asignada']} asignadas · '
+                  subtitle: '${counts['libre']! + counts['asignada']!} libres '
+                      '(${counts['libre']} sin asignar y ${counts['asignada']} asignadas) · '
                       '${counts['ocupada']} ocupadas',
                   actions: [
                     IconButton(tooltip: 'Actualizar', onPressed: reload, icon: const Icon(Icons.refresh)),
@@ -87,7 +91,11 @@ class _SpotsMapScreenState extends State<SpotsMapScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text('Su celda asignada es la ${asStr(mine.first['code'])} '
-                              '(${SpotStyle.of(asStr(mine.first['state'])).label.toLowerCase()})'),
+                              '(${switch (asStr(mine.first['state'])) {
+                                'asignada' => 'libre: su carro no está dentro',
+                                'ocupada' => 'ocupada: su carro está dentro',
+                                final st => SpotStyle.of(st).label.toLowerCase(),
+                              }})'),
                         ),
                       ],
                     ),
