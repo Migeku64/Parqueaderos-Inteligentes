@@ -153,8 +153,8 @@ export default function movementRoutes(r) {
       LEFT JOIN vehiculo v ON v.id = m.vehiculo_id
       LEFT JOIN residente r ON r.id = v.residente_id
       WHERE (${plate} = '' OR m.placa LIKE ${'%' + plate + '%'})
-        AND (${q.from || null}::date IS NULL OR m.registrado_en >= ${q.from || null}::date)
-        AND (${q.to || null}::date IS NULL OR m.registrado_en < ${q.to || null}::date + 1)
+        AND (${q.from || null}::date IS NULL OR m.registrado_en >= ${q.from || null}::date::timestamp AT TIME ZONE ${config.timezone})
+        AND (${q.to || null}::date IS NULL OR m.registrado_en < (${q.to || null}::date + 1)::timestamp AT TIME ZONE ${config.timezone})
         ${authFilter}
       ORDER BY m.registrado_en DESC, m.id DESC
       LIMIT ${limit}`;

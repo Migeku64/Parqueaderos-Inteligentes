@@ -46,7 +46,7 @@ async function cycleReminders() {
   try {
     const cycles = await sql`
       SELECT c.* FROM ciclo c
-      WHERE c.estado = 'activo' AND c.fecha_fin - CURRENT_DATE BETWEEN 0 AND 7
+      WHERE c.estado = 'activo' AND c.fecha_fin - (now() AT TIME ZONE ${config.timezone})::date BETWEEN 0 AND 7
         AND NOT EXISTS (SELECT 1 FROM notificacion n WHERE n.categoria = 'fin_ciclo_' || c.id)`;
     for (const c of cycles) {
       const rows = await sql`SELECT residente_id FROM asignacion WHERE ciclo_id = ${c.id} AND estado = 'vigente'`;

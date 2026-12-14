@@ -2,6 +2,7 @@
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { sql } from '../db.js';
+import { config } from '../config.js';
 import { badRequest, notFound, intParam, toCsv } from '../http.js';
 import { ADMIN, ANY, requireRole } from '../auth.js';
 import { audit } from '../events.js';
@@ -111,8 +112,8 @@ export default function miscRoutes(r) {
       SELECT a.id, a.accion, a.entidad, a.entidad_id, a.realizado_en, a.detalles, u.usuario
       FROM auditoria a LEFT JOIN cuenta_usuario u ON u.id = a.cuenta_usuario_id
       WHERE (${q.action || null}::text IS NULL OR a.accion = ${q.action || null})
-        AND (${q.from || null}::date IS NULL OR a.realizado_en >= ${q.from || null}::date)
-        AND (${q.to || null}::date IS NULL OR a.realizado_en < ${q.to || null}::date + 1)
+        AND (${q.from || null}::date IS NULL OR a.realizado_en >= ${q.from || null}::date::timestamp AT TIME ZONE ${config.timezone})
+        AND (${q.to || null}::date IS NULL OR a.realizado_en < (${q.to || null}::date + 1)::timestamp AT TIME ZONE ${config.timezone})
       ORDER BY a.realizado_en DESC, a.id DESC LIMIT ${limit}`;
 
   // Lista de la auditoría; con ?format=pdf|xlsx|csv se descarga el archivo (RF15, RF19)

@@ -1,5 +1,9 @@
 // Reportes administrativos (RF08, UC-07), exportación a PDF, Excel y CSV (RF19) y dashboard (RF14).
 import { sql, num } from '../db.js';
+import { config } from '../config.js';
+
+// Las fechas se cuentan en hora de Colombia, no en la hora del servidor de la base (UTC)
+const TZ = config.timezone;
 import { badRequest, toCsv } from '../http.js';
 import { ADMIN, STAFF } from '../auth.js';
 import { toPdf, toXlsx } from '../services/export.js';
@@ -32,8 +36,8 @@ const REPORTS = {
       LEFT JOIN residente r ON r.id = a.residente_id
       LEFT JOIN vivienda h ON h.id = r.vivienda_id
       LEFT JOIN movimiento_vehiculo m ON m.celda_id = s.id AND m.autorizado
-           AND (${f.from}::date IS NULL OR m.registrado_en >= ${f.from}::date)
-           AND (${f.to}::date IS NULL OR m.registrado_en < ${f.to}::date + 1)
+           AND (${f.from}::date IS NULL OR m.registrado_en >= ${f.from}::date::timestamp AT TIME ZONE ${TZ})
+           AND (${f.to}::date IS NULL OR m.registrado_en < (${f.to}::date + 1)::timestamp AT TIME ZONE ${TZ})
       WHERE (${f.spot}::text IS NULL OR s.codigo = upper(${f.spot}))
       GROUP BY s.id, s.codigo, s.activo, s.ocupada, a.id, r.nombre_completo, h.bloque, h.numero
       ORDER BY length(s.codigo), s.codigo`,
@@ -123,8 +127,8 @@ const REPORTS = {
       LEFT JOIN vehiculo v ON v.id = m.vehiculo_id LEFT JOIN residente r ON r.id = v.residente_id
       LEFT JOIN celda s ON s.id = m.celda_id
       LEFT JOIN cuenta_usuario ua ON ua.id = m.registrado_por
-      WHERE (${f.from}::date IS NULL OR m.registrado_en >= ${f.from}::date)
-        AND (${f.to}::date IS NULL OR m.registrado_en < ${f.to}::date + 1)
+      WHERE (${f.from}::date IS NULL OR m.registrado_en >= ${f.from}::date::timestamp AT TIME ZONE ${TZ})
+        AND (${f.to}::date IS NULL OR m.registrado_en < (${f.to}::date + 1)::timestamp AT TIME ZONE ${TZ})
         AND (${f.spot}::text IS NULL OR s.codigo = upper(${f.spot}))
         AND (${f.resident_id}::int IS NULL OR r.id = ${f.resident_id}::int)
       ORDER BY m.registrado_en DESC LIMIT 5000`,
@@ -185,7 +189,8 @@ export default function reportRoutes(r) {
       SELECT count(*) FILTER (WHERE tipo = 'entrada' AND autorizado)::int AS entries,
              count(*) FILTER (WHERE tipo = 'salida')::int AS exits,
              count(*) FILTER (WHERE NOT autorizado)::int AS rejected
-      FROM movimiento_vehiculo WHERE registrado_en >= CURRENT_DATE`;
+      FROM movimiento_vehiculo
+      WHERE (registrado_en AT TIME ZONE ${TZ})::date = (now() AT TIME ZONE ${TZ})::date`;
     const recent = await sql`
       SELECT m.id, m.placa, m.tipo, m.autorizado, m.motivo, m.registrado_en, s.codigo AS spot_code
       FROM movimiento_vehiculo m LEFT JOIN celda s ON s.id = m.celda_id
@@ -193,8 +198,8 @@ export default function reportRoutes(r) {
     const byDay = await sql`
       SELECT d::date AS day,
              (SELECT count(*)::int FROM movimiento_vehiculo m
-               WHERE m.tipo = 'entrada' AND m.autorizado AND m.registrado_en >= d AND m.registrado_en < d + interval '1 day') AS entries
-      FROM generate_series(CURRENT_DATE - 6, CURRENT_DATE, interval '1 day') d ORDER BY d`;
+               WHERE m.tipo = 'entrada' AND m.autorizado AND (m.registrado_en AT TIME ZONE ${TZ})::date = d::date) AS entries
+      FROM generate_series((now() AT TIME ZONE ${TZ})::date - 6, (now() AT TIME ZONE ${TZ})::date, interval '1 day') d ORDER BY d`;
     return {
       spots,
       occupancy_rate: spots.total ? Math.round((spots.occupied / spots.total) * 100) : 0,
