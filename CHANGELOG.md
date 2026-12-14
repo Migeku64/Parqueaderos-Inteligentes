@@ -1,0 +1,21 @@
+# Historial de cambios
+
+## Diciembre de 2026
+
+- Hora del sorteo configurable por ciclo; aviso «Sorteo reprogramado»; sorteo automático a la hora exacta.
+- Aviso de privacidad obligatorio al iniciar sesión (Ley 1581 de 2012), con la fecha de aceptación como prueba.
+- Próximo sorteo en el Inicio del administrador.
+- Tipo de residente en «Mi parqueadero» y en el reporte de asignaciones.
+- Fechas en formato día/mes/año en los avisos.
+- Calendario y reloj en español.
+- README con el equipo y las novedades; documentación en `docs/`.
+
+## Noviembre de 2026
+
+- Propietario o arrendatario en los residentes.
+- Último ingreso de cada cuenta e ingreso anterior en el perfil.
+- Deslizar notificaciones para marcarlas como leídas o borrarlas.
+- Respaldo automático según la fecha del último, con el motivo si falla el correo.
+- Control de acceso con sugerencias de placa, destello, sonido y contador de vehículos dentro.
+- Filtro «Con deuda», «Marcar al día» y alerta de deuda para residentes con celda.
+- Eliminar celdas con historial desde la app.
