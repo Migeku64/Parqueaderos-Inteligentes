@@ -1,0 +1,15 @@
+# Manual del administrador
+
+1. **Inicio:** celdas libres, vehículos dentro, entradas y rechazos del día, ciclo actual y próximo sorteo.
+   Cada indicador lleva a su detalle.
+2. **Mapa:** las 50 celdas en tiempo real; asignar, cancelar, activar, desactivar o eliminar celdas.
+3. **Residentes:** registrar, editar y buscar por nombre, documento, casa o placa. Filtros: Con deuda, Propietarios y
+   Arrendatarios. «Marcar al día» deja la deuda en cero.
+4. **Ciclos y sorteos:** crear ciclos de 2 a 6 meses con fecha y hora del sorteo; activar el sorteo automático;
+   simular, confirmar, activar y finalizar ciclos.
+5. **Control de acceso y Movimientos:** igual que el guarda, más el historial completo con filtros.
+6. **Reportes:** ocupación, cumplimiento de ciclos, historial de asignaciones y entradas y salidas; exportar a PDF,
+   Excel o CSV.
+7. **Usuarios:** crear cuentas, cambiar roles, bloquear, desbloquear, restablecer contraseñas y ver el último ingreso
+   (filtro «Nunca han ingresado»).
+8. **Auditoría y respaldos:** acciones registradas, informe semanal, «Respaldar ahora» y descarga de copias.
