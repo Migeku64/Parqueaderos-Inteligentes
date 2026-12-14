@@ -16,6 +16,7 @@ class AppUser {
     this.residentId,
     this.mustChangePassword = false,
     this.previousLoginAt,
+    this.privacyAcceptedAt,
   });
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
@@ -26,6 +27,7 @@ class AppUser {
         residentId: j['resident_id'] == null ? null : asInt(j['resident_id']),
         mustChangePassword: asBool(j['must_change_password']),
         previousLoginAt: j['previous_login_at'],
+        privacyAcceptedAt: j['privacy_accepted_at'],
       );
 
   final int id;
@@ -37,6 +39,10 @@ class AppUser {
 
   /// Ingreso anterior al de esta sesión (null si es el primero)
   final dynamic previousLoginAt;
+
+  /// Cuándo aceptó el aviso de privacidad (null = todavía no lo ha aceptado)
+  dynamic privacyAcceptedAt;
+  bool get acceptedPrivacy => privacyAcceptedAt != null;
 
   bool get isAdmin => role == 'admin';
   bool get isGuard => role == 'guarda';
@@ -119,6 +125,13 @@ class Session extends ChangeNotifier {
       if (e.event == 'notification') refreshUnread();
     });
     refreshUnread();
+  }
+
+  /// Acepta el aviso de privacidad (Ley 1581 de 2012); el servidor guarda la fecha como prueba.
+  Future<void> acceptPrivacy() async {
+    final res = asMap(await api.post('/auth/privacy/accept', {}));
+    user?.privacyAcceptedAt = asMap(res['user'])['privacy_accepted_at'] ?? DateTime.now().toIso8601String();
+    notifyListeners();
   }
 
   Future<void> refreshUnread() async {

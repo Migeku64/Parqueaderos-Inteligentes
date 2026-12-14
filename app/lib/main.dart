@@ -5,6 +5,7 @@ import 'core/session.dart';
 import 'core/theme.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
+import 'widgets/privacy.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +40,8 @@ class ParqueaderoApp extends StatelessWidget {
             }
             final user = session.user;
             if (user == null) return const LoginScreen();
+            // La primera vez, cada usuario (administrador, guarda o residente) debe aceptar el aviso de privacidad
+            if (!user.acceptedPrivacy) return const PrivacyConsentScreen();
             // La clave cambia con el usuario para reiniciar la navegación al cambiar de cuenta
             return HomeShell(key: ValueKey('home-${user.id}'));
           },

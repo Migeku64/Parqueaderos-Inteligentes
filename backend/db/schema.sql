@@ -181,6 +181,8 @@ ALTER TABLE ciclo ADD COLUMN IF NOT EXISTS sorteo_automatico   BOOLEAN NOT NULL 
 ALTER TABLE ciclo ADD COLUMN IF NOT EXISTS sorteo_ejecutado_en TIMESTAMPTZ;
 -- Hora del sorteo automático (hora de Colombia); antes era siempre a las 8:00 a. m.
 ALTER TABLE ciclo ADD COLUMN IF NOT EXISTS hora_sorteo TIME NOT NULL DEFAULT '08:00';
+-- Prueba de la autorización de tratamiento de datos (Ley 1581 de 2012): cuándo aceptó el aviso de privacidad
+ALTER TABLE cuenta_usuario ADD COLUMN IF NOT EXISTS privacidad_aceptada_en TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS notificacion_usuario_idx ON notificacion(cuenta_usuario_id, creado_en DESC);
 
 -- ---------------------------------------------------------------------

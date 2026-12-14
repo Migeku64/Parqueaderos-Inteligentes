@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/session.dart';
+import '../core/theme.dart';
+import 'common.dart';
+
 /// Aviso de privacidad (Ley 1581 de 2012 y Decreto 1377 de 2013, protección de datos personales).
 /// Se abre desde la pantalla de inicio de sesión y desde «Ayuda».
 const privacySections = [
@@ -71,3 +75,94 @@ Future<void> showPrivacyNotice(BuildContext context) => showDialog<void>(
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Entendido'))],
       ),
     );
+
+/// Pantalla que aparece al iniciar sesión mientras el usuario no haya aceptado el aviso.
+/// «Acepto» guarda la autorización en el servidor; «No acepto» cierra la sesión.
+class PrivacyConsentScreen extends StatefulWidget {
+  const PrivacyConsentScreen({super.key});
+
+  @override
+  State<PrivacyConsentScreen> createState() => _PrivacyConsentScreenState();
+}
+
+class _PrivacyConsentScreenState extends State<PrivacyConsentScreen> {
+  bool _busy = false;
+
+  Future<void> _accept() async {
+    setState(() => _busy = true);
+    try {
+      await session.acceptPrivacy();
+    } catch (e) {
+      if (mounted) showSnack(context, 'No se pudo guardar la aceptación: $e', error: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _decline() async {
+    final ok = await confirm(
+      context,
+      'No acepto',
+      'Sin aceptar el aviso de privacidad no es posible usar la aplicación. ¿Desea cerrar la sesión?',
+      ok: 'Cerrar sesión',
+    );
+    if (ok) session.logout();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = session.user?.displayName ?? '';
+    return Scaffold(
+      appBar: AppBar(
+        foregroundColor: Colors.white,
+        automaticallyImplyLeading: false,
+        title: const Text('Aviso de privacidad'),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: MaxWidth(
+                width: 720,
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    Text('Hola, $name', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Antes de continuar, lea cómo se tratan sus datos personales según la Ley 1581 de 2012. '
+                      'Solo se le pide una vez.',
+                    ),
+                    for (final s in privacySections) ...[
+                      const SizedBox(height: 14),
+                      Text(s.$1, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.blue)),
+                      const SizedBox(height: 2),
+                      Text(s.$2),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  TextButton(onPressed: _busy ? null : _decline, child: const Text('No acepto')),
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _accept,
+                    icon: const Icon(Icons.check),
+                    label: const Text('Acepto el tratamiento de mis datos'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

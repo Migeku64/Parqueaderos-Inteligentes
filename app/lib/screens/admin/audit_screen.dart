@@ -35,6 +35,7 @@ const _actionLabels = {
   'crear_residente': 'Residente creado',
   'editar_residente': 'Residente editado',
   'marcar_al_dia': 'Residente marcado al día',
+  'aceptar_privacidad': 'Aceptó el aviso de privacidad',
   'inactivar_residente': 'Residente inactivado',
   'crear_vehiculo': 'Vehículo creado',
   'editar_vehiculo': 'Vehículo editado',

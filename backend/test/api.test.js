@@ -542,6 +542,22 @@ test('reportes JSON y CSV, auditoría, dashboard y respaldo', async () => {
   assert.match(errRow.error, /No se envió por correo: Falta configurar EMAIL_ADMINS/);
 });
 
+test('aviso de privacidad: se acepta una vez y queda la prueba', async () => {
+  const me = await api('GET', '/auth/me', null, 'guarda');
+  assert.equal(me.status, 200);
+  assert.ok('privacy_accepted_at' in me.data.user);
+  const acc = await api('POST', '/auth/privacy/accept', {}, 'guarda');
+  assert.equal(acc.status, 200, JSON.stringify(acc.data));
+  assert.ok(acc.data.user.privacy_accepted_at);
+  // Aceptar otra vez no cambia la fecha original
+  const again = await api('POST', '/auth/privacy/accept', {}, 'guarda');
+  assert.equal(new Date(again.data.user.privacy_accepted_at).getTime(), new Date(acc.data.user.privacy_accepted_at).getTime());
+  const aud = await sql`SELECT count(*)::int AS n FROM auditoria WHERE accion = 'aceptar_privacidad'`;
+  assert.ok(aud[0].n >= 2);
+  const sinToken = await fetch(`${base}/auth/privacy/accept`, { method: 'POST' });
+  assert.equal(sinToken.status, 401);
+});
+
 test('auth: ingreso anterior al de la sesión actual', async () => {
   const login = () => fetch(`${base}/auth/login`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },

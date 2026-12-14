@@ -71,6 +71,7 @@ export const COLUMNS = {
   failed_attempts: 'intentos_fallidos',
   must_change_password: 'debe_cambiar_contrasena',
   last_login_at: 'ultimo_ingreso_en',
+  privacy_accepted_at: 'privacidad_aceptada_en',
   assignment_id: 'asignacion_id',
   authorized: 'autorizado',
   source: 'origen',

@@ -13,6 +13,7 @@ const publicUser = (u) => ({
   role: u.role,
   resident_id: u.resident_id,
   must_change_password: u.must_change_password,
+  privacy_accepted_at: u.privacy_accepted_at ?? null,
 });
 
 /**
@@ -64,6 +65,16 @@ export default function authRoutes(r) {
   });
 
   r.get('/auth/me', ANY, async (ctx) => ({ user: await userWithPrevious(ctx.user) }));
+
+  // Aviso de privacidad (Ley 1581 de 2012): se guarda la fecha en que el usuario lo aceptó,
+  // como prueba de la autorización, y queda en la auditoría
+  r.post('/auth/privacy/accept', ANY, async (ctx) => {
+    const [u] = await sql`
+      UPDATE cuenta_usuario SET privacidad_aceptada_en = COALESCE(privacidad_aceptada_en, now())
+      WHERE id = ${ctx.user.id} RETURNING *`;
+    await audit(null, ctx.user.id, 'aceptar_privacidad', 'cuenta_usuario', ctx.user.id);
+    return { user: await userWithPrevious(u) };
+  });
 
   r.post('/auth/change-password', ANY, async (ctx) => {
     required(ctx.body, ['current_password', 'new_password']);
