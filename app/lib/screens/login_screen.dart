@@ -7,6 +7,7 @@ import '../core/format.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/privacy.dart';
 
 /// Pantalla de inicio de sesión (mockup "Login": BIENVENIDO / USUARIO / CONTRASEÑA / INGRESAR).
 class LoginScreen extends StatefulWidget {
@@ -253,7 +254,21 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ],
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 8),
+                        // Ley 1581 de 2012: el residente conoce qué datos se guardan y para qué
+                        TextButton(
+                          onPressed: () => showPrivacyNotice(context),
+                          child: const Text(
+                            'Al ingresar acepta el aviso de privacidad',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white,
+                              decoration: TextDecoration.underline,
+                              decorationColor: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
                         ListenableBuilder(
                           listenable: session,
                           builder: (context, _) => Text(

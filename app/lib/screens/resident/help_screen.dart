@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/privacy.dart';
 
 /// Ayuda para residentes (mockup "Ayuda").
 class HelpScreen extends StatelessWidget {
@@ -63,6 +64,16 @@ class HelpScreen extends StatelessWidget {
                 ),
               ),
             ),
+          SectionCard(
+            padding: 4,
+            child: ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.blue),
+              title: const Text('Aviso de privacidad', style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: const Text('Qué datos se guardan, para qué y cuáles son sus derechos'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showPrivacyNotice(context),
+            ),
+          ),
           const SectionCard(
             title: 'Contacto',
             child: Text('Administración Conjunto Residencial Nueva Castilla Etapa 3.\n'
