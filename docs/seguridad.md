@@ -1,0 +1,15 @@
+# Seguridad
+
+- **Contraseñas:** se guardan cifradas con scrypt; nadie puede verlas, ni la administración.
+- **Sesión:** token JWT con el rol, válido 12 horas.
+- **Roles:** cada ruta de la API exige el rol permitido (`requireRole`); la app muestra solo las secciones del rol.
+- **Bloqueo:** la cuenta se bloquea a los 5 intentos fallidos; la administración la desbloquea.
+- **Clave temporal:** al restablecer una contraseña, el usuario debe cambiarla al entrar.
+- **Alertas automáticas a la administración:**
+  - la misma placa rechazada 3 veces en 30 minutos;
+  - un usuario que elimina 5 registros en 10 minutos;
+  - un administrador que inicia sesión entre las 10:00 p. m. y las 5:00 a. m.
+- **Último ingreso e ingreso anterior:** la administración ve cuándo entró cada cuenta y cada usuario ve en su perfil
+  cuándo entró la vez anterior.
+- **Transporte:** HTTPS entre la app y la API, y SSL entre la API y la base de datos.
+- **Datos personales:** aviso de privacidad obligatorio según la Ley 1581 de 2012 (ver [Aviso de privacidad](aviso-privacidad.md)).
