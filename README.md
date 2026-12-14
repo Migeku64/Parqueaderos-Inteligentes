@@ -262,8 +262,6 @@ En Windows (PowerShell): `$env:DATABASE_URL="postgres://..."; npm test`.
 backend/
   db/schema.sql            tablas (vivienda, residente, vehiculo, celda, ciclo, asignacion, cuenta_usuario,
                            movimiento_vehiculo, notificacion, auditoria, respaldo)
-  db/db.parqueadero        actualiza una base creada con una versión anterior del esquema
-                           sin perder datos (lo ejecuta migrate.js)
   src/naming.js            equivalencia entre columnas de la base y campos de la API
   src/routes/              endpoints REST por módulo
   src/services/draw.js     sorteo + IPA

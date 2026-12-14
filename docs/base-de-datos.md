@@ -1,6 +1,6 @@
 # Base de datos
 
-PostgreSQL en Neon. La estructura completa está en `backend/db/schema.sql`; tablas y columnas en español.
+PostgreSQL en Neon. La estructura completa está en `backend/db/schema.sql`.
 Al desplegar, `scripts/migrate.js` aplica el esquema y agrega las columnas nuevas sin perder datos.
 
 | Tabla | Para qué sirve | Se relaciona con |

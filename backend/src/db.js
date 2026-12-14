@@ -6,7 +6,7 @@ export const sql = postgres(config.databaseUrl, {
   max: 10,
   ssl: config.databaseSsl ? 'require' : false,
   onnotice: () => {},
-  // Tablas y columnas en español; la API conserva sus nombres de campo (ver naming.js)
+  // La API usa sus propios nombres de campo; naming.js los relaciona con las columnas
   transform: { column: { from: toApi, to: toDb } },
   // Devuelve DATE como texto 'YYYY-MM-DD' (evita corrimientos de zona horaria)
   types: {

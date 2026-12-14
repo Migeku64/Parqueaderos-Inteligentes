@@ -1,26 +1,11 @@
-// Nombres de la base de datos en español.
+// Equivalencia entre las columnas de la base de datos y los campos de la API.
 //
-// Las tablas y columnas de PostgreSQL están en español (ver db/schema.sql). La API REST
-// conserva los nombres de campo de su contrato JSON (los que usa la app Flutter), por lo
-// que db.js traduce automáticamente los nombres de columna en ambos sentidos:
-//   * resultados de las consultas: columna en español  -> campo de la API
-//   * inserciones con sql(objeto): campo de la API      -> columna en español
-// Las consultas SQL del backend se escriben directamente con los nombres en español.
-
-/** Tablas: nombre anterior (inglés) -> nombre en la base de datos. */
-export const TABLES = {
-  house: 'vivienda',
-  resident: 'residente',
-  vehicle: 'vehiculo',
-  parking_spot: 'celda',
-  cycle: 'ciclo',
-  parking_assignment: 'asignacion',
-  user_account: 'cuenta_usuario',
-  vehicle_movement: 'movimiento_vehiculo',
-  notification: 'notificacion',
-  audit_log: 'auditoria',
-  backup_record: 'respaldo',
-};
+// Las tablas y columnas de PostgreSQL están definidas en db/schema.sql. La API REST usa los
+// nombres de campo de su contrato JSON (los que consume la app Flutter), y db.js aplica esta
+// equivalencia automáticamente en ambos sentidos:
+//   * resultados de las consultas: columna de la base   -> campo de la API
+//   * inserciones con sql(objeto): campo de la API      -> columna de la base
+// Las consultas SQL del backend se escriben directamente con los nombres de las columnas.
 
 /** Columnas: campo de la API -> columna en la base de datos. */
 export const COLUMNS = {
@@ -103,5 +88,3 @@ const TO_API = Object.fromEntries(Object.entries(COLUMNS).map(([api, db]) => [db
 export const toApi = (column) => TO_API[column] ?? column;
 /** Campo de la API -> columna de la base de datos. */
 export const toDb = (field) => COLUMNS[field] ?? field;
-/** Nombre de entidad para la auditoría (tabla en español). */
-export const entity = (name) => TABLES[name] ?? name;

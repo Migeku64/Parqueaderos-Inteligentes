@@ -13,7 +13,7 @@ backend/src/
 ├── db.js            conexión a PostgreSQL
 ├── config.js        variables de entorno
 ├── events.js        auditoría, notificaciones y eventos en vivo
-├── naming.js        equivalencia entre columnas en español y campos de la API
+├── naming.js        equivalencia entre columnas de la base y campos de la API
 ├── fechas.js        fechas y horas en formato de Colombia para los avisos
 ├── routes/          una ruta por módulo (auth, users, residents, spots, cycles, movements, reports, misc)
 └── services/        draw, drawRunner, backup, email, export, zip, alerts, auditReport

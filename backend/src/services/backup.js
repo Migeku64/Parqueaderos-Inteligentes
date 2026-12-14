@@ -34,7 +34,7 @@ export async function runBackup(trigger = 'automatico') {
   try {
     const data = { generated_at: new Date().toISOString(), version: 2, tables: {} };
     for (const t of BACKUP_TABLES) {
-      // row_to_json conserva los nombres reales de las columnas (en español)
+      // row_to_json conserva los nombres reales de las columnas
       const rows = await sql`SELECT row_to_json(x) AS fila FROM ${sql(t)} x ORDER BY x.id`;
       data.tables[t] = rows.map((r) => r.fila);
     }
