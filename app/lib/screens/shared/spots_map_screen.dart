@@ -58,8 +58,7 @@ class _SpotsMapScreenState extends State<SpotsMapScreen> {
               SliverToBoxAdapter(
                 child: PageHeader(
                   title: user.isResident ? 'Disponibilidad' : 'Mapa de parqueaderos',
-                  subtitle: '${counts['libre']! + counts['asignada']!} libres '
-                      '(${counts['libre']} sin asignar y ${counts['asignada']} asignadas) · '
+                  subtitle: '${counts['libre']} libres · ${counts['asignada']} asignadas · '
                       '${counts['ocupada']} ocupadas',
                   actions: [
                     IconButton(tooltip: 'Actualizar', onPressed: reload, icon: const Icon(Icons.refresh)),

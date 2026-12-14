@@ -3,7 +3,7 @@
 ## Diciembre de 2026
 
 - Fechas calculadas en hora de Colombia: «hoy», la gráfica de 7 días, los filtros por fecha y los recordatorios (la base trabaja en UTC).
-- Mapa: la celda asignada cuyo carro salió se muestra como «Libre pero asignada»; «Celdas libres» lleva al mapa filtrado.
+- Mapa: la celda asignada cuyo carro salió cuenta como libre en «Celdas libres», que lleva al mapa filtrado.
 - Hora del sorteo configurable por ciclo; aviso «Sorteo reprogramado»; sorteo automático a la hora exacta.
 - Aviso de privacidad obligatorio al iniciar sesión (Ley 1581 de 2012), con la fecha de aceptación como prueba.
 - Próximo sorteo en el Inicio del administrador.

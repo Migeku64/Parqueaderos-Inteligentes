@@ -214,10 +214,10 @@ class SpotStyle {
   static SpotStyle of(String state) {
     switch (state) {
       case 'libre':
-        return const SpotStyle(AppColors.green, AppColors.greenSoft, 'Sin asignar', Icons.check_circle_outline);
+        return const SpotStyle(AppColors.green, AppColors.greenSoft, 'Libre', Icons.check_circle_outline);
       case 'asignada':
         // Asignada a un residente pero sin carro dentro: está libre, reservada para su dueño
-        return const SpotStyle(AppColors.amber, AppColors.amberSoft, 'Libre pero asignada', Icons.bookmark_outline);
+        return const SpotStyle(AppColors.amber, AppColors.amberSoft, 'Asignada', Icons.bookmark_outline);
       case 'ocupada':
         return const SpotStyle(AppColors.red, AppColors.redSoft, 'Ocupada', Icons.directions_car);
       default:
