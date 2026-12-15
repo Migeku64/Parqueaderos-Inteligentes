@@ -18,26 +18,6 @@ Roles: **Administrador**, **Guarda de seguridad** y **Residente** (Tabla 1 del d
 | **Julián Mauricio Montoya Rodríguez** | La administración (residentes, ciclos, reportes, usuarios) y el frontend en Flutter |
 | **Miguel Ángel Pinilla Báez** | El backend (API en Node.js, tiempo real, respaldos) y la base de datos en PostgreSQL |
 
-## Novedades
-
-- **Tamaño de letra:** el botón **A+** de la barra superior (y del inicio de sesión) deja elegir letra pequeña, mediana, grande o muy grande para toda la app; se recuerda en el dispositivo.
-- **Lista de revisión:** desde el Inicio, el administrador ve en un solo paso si todo está listo (servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo), con un botón «Arreglar» para cada punto pendiente.
-- **Aviso de privacidad (Ley 1581 de 2012):** la primera vez que cada usuario (administrador, guarda o residente) inicia sesión debe aceptarlo para continuar; la fecha de aceptación queda guardada como prueba y en la auditoría. También se puede leer desde el inicio de sesión y desde *Ayuda*.
-- **Accesibilidad:** ningún estado depende solo del color: cada uno tiene su ícono y su nombre (útil para personas daltónicas), además del modo claro u oscuro.
-- **Hora de Colombia:** «hoy», la gráfica de los últimos 7 días, los filtros por fecha y los recordatorios se calculan con la hora de Colombia, aunque la base de datos trabaje en UTC.
-- **Próximo sorteo en el Inicio:** si no hay ciclo activo, el panel dice cuándo es el próximo sorteo o qué falta hacer.
-- **Celdas libres:** en el Inicio cuentan también las celdas asignadas cuyo carro salió, y al tocarlas se abre el mapa con esas celdas.
-- **Todo en español:** calendario, reloj y avisos con fechas día/mes/año.
-- **Tipo de residente en los reportes:** «Mi parqueadero» y el reporte de asignaciones muestran si es propietario o arrendatario.
-- **Hora del sorteo configurable:** cada ciclo tiene fecha **y hora** de sorteo (antes siempre a las 8:00 a. m.). Si se cambian, los residentes reciben el aviso «Sorteo reprogramado».
-- **Propietario o arrendatario:** cada residente se marca como uno u otro, con filtros en *Residentes*.
-- **Último ingreso:** en *Usuarios* se ve el último ingreso de cada cuenta y el filtro «Nunca han ingresado»; en el menú del perfil cada usuario ve su **ingreso anterior**.
-- **Notificaciones:** deslizar a la izquierda las marca como leídas y a la derecha las borra.
-- **Respaldo automático por fecha:** se hace cuando pasan 24 horas desde el último (el plan gratuito de Render apaga el servidor sin uso); si el correo falla, la app muestra el motivo.
-- **Control de acceso:** sugerencias de placas (con flechas ↑ ↓), destello verde o rojo, sonido de confirmación o rechazo y contador de «Vehículos dentro ahora».
-- **Deudas:** filtro «Con deuda», botón «Marcar al día» y alerta a la administración si un residente con celda entra en deuda.
-- **Celdas:** se puede eliminar una celda con historial desde la app, con confirmación.
-
 ---
 
 ## 1. Requisitos (instalar una vez)
@@ -145,7 +125,7 @@ y ejecuta las pruebas del backend. Los archivos se descargan en la pestaña **Ac
 - *Ciclos y sorteos*: crear ciclos de 2 a 6 meses con **fecha y hora del sorteo**, sorteo automático, **simular el sorteo**, revisar/ajustar y confirmar, activar y finalizar ciclos.
 - *Control de acceso* y *Movimientos*: igual que el guarda, más el historial completo.
 - *Reportes*: ocupación, cumplimiento de ciclos, historial de asignaciones, entradas y salidas; **exportar a CSV (Excel)**.
-- *Usuarios*: crear cuentas, cambiar roles, bloquear/desbloquear, restablecer contraseñas y ver el último ingreso de cada cuenta.
+- *Usuarios*: crear cuentas, cambiar roles, bloquear/desbloquear, restablecer contraseñas y ver las cuentas que nunca han ingresado.
 - *Auditoría y respaldos*: registro de todas las acciones y copias de seguridad automáticas.
 
 **Guarda de seguridad**
@@ -288,6 +268,30 @@ app/
   lib/screens/resident/    pantallas del residente
   lib/screens/shared/      mapa, movimientos, notificaciones
 ```
+
+---
+
+## Novedades
+
+- **Tamaño de letra:** el botón **A+** de la barra superior (y del inicio de sesión) deja elegir letra pequeña, mediana, grande o muy grande para toda la app; se recuerda en el dispositivo.
+- **Lista de revisión:** desde el Inicio, el administrador ve en un solo paso si todo está listo (servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo), con un botón «Arreglar» para cada punto pendiente.
+- **Aviso de privacidad (Ley 1581 de 2012):** la primera vez que cada usuario (administrador, guarda o residente) inicia sesión debe aceptarlo para continuar; la fecha de aceptación queda guardada como prueba y en la auditoría. También se puede leer desde el inicio de sesión y desde *Ayuda*.
+- **Accesibilidad:** ningún estado depende solo del color: cada uno tiene su ícono y su nombre (útil para personas daltónicas), además del modo claro u oscuro.
+- **Hora de Colombia:** «hoy», la gráfica de los últimos 7 días, los filtros por fecha y los recordatorios se calculan con la hora de Colombia, aunque la base de datos trabaje en UTC.
+- **Próximo sorteo en el Inicio:** si no hay ciclo activo, el panel dice cuándo es el próximo sorteo o qué falta hacer.
+- **Celdas libres:** en el Inicio cuentan también las celdas asignadas cuyo carro salió, y al tocarlas se abre el mapa con esas celdas.
+- **Todo en español:** calendario, reloj y avisos con fechas día/mes/año.
+- **Tipo de residente en los reportes:** «Mi parqueadero» y el reporte de asignaciones muestran si es propietario o arrendatario.
+- **Hora del sorteo configurable:** cada ciclo tiene fecha **y hora** de sorteo (antes siempre a las 8:00 a. m.). Si se cambian, los residentes reciben el aviso «Sorteo reprogramado».
+- **Propietario o arrendatario:** cada residente se marca como uno u otro, con filtros en *Residentes*.
+- **Ingreso anterior:** en el menú del perfil cada usuario ve su **ingreso anterior** (solo él lo ve); en *Usuarios* el filtro «Nunca han ingresado» muestra las cuentas sin uso, y los inicios de sesión quedan en *Auditoría*.
+- **Notificaciones:** deslizar a la izquierda las marca como leídas y a la derecha las borra.
+- **Respaldo automático por fecha:** se hace cuando pasan 24 horas desde el último (el plan gratuito de Render apaga el servidor sin uso); si el correo falla, la app muestra el motivo.
+- **Control de acceso:** sugerencias de placas (con flechas ↑ ↓), destello verde o rojo, sonido de confirmación o rechazo y contador de «Vehículos dentro ahora».
+- **Deudas:** filtro «Con deuda», botón «Marcar al día» y alerta a la administración si un residente con celda entra en deuda.
+- **Celdas:** se puede eliminar una celda con historial desde la app, con confirmación.
+
+---
 
 Autores: Ariadna Cardona Martínez, Julián Mauricio Montoya Rodríguez y Miguel Ángel Pinilla Báez.
 

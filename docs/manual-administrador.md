@@ -11,7 +11,7 @@
 5. **Control de acceso y Movimientos:** igual que el guarda, más el historial completo con filtros.
 6. **Reportes:** ocupación, cumplimiento de ciclos, historial de asignaciones y entradas y salidas; exportar a PDF,
    Excel o CSV.
-7. **Usuarios:** crear cuentas, cambiar roles, bloquear, desbloquear, restablecer contraseñas y ver el último ingreso
-   (filtro «Nunca han ingresado»).
+7. **Usuarios:** crear cuentas, cambiar roles, bloquear, desbloquear, restablecer contraseñas y ver las cuentas que nunca han
+   ingresado (filtro «Nunca han ingresado»).
 8. **Auditoría y respaldos:** acciones registradas, informe semanal, «Respaldar ahora» y descarga de copias.
 9. El botón **A+** de la barra superior cambia el tamaño de la letra de toda la app: pequeña, mediana, grande o muy grande.

@@ -9,7 +9,7 @@
   - la misma placa rechazada 3 veces en 30 minutos;
   - un usuario que elimina 5 registros en 10 minutos;
   - un administrador que inicia sesión entre las 10:00 p. m. y las 5:00 a. m.
-- **Último ingreso e ingreso anterior:** la administración ve cuándo entró cada cuenta y cada usuario ve en su perfil
-  cuándo entró la vez anterior.
+- **Ingresos e ingreso anterior:** cada inicio de sesión queda en la auditoría y cada usuario ve en su perfil cuándo
+  entró la vez anterior; en la lista de usuarios no se muestra cuándo ingresó cada cuenta.
 - **Transporte:** HTTPS entre la app y la API, y SSL entre la API y la base de datos.
 - **Datos personales:** aviso de privacidad obligatorio según la Ley 1581 de 2012 (ver [Aviso de privacidad](aviso-privacidad.md)).

@@ -8,7 +8,7 @@ import '../../widgets/common.dart';
 import 'residents_screen.dart' show pickResident;
 
 /// Gestión de usuarios y roles (RF07), bloqueo (RF18), restablecer contraseña (RF12)
-/// y último ingreso de cada cuenta (RNF15).
+/// y filtro de cuentas que nunca han ingresado (RNF15).
 class UsersScreen extends StatefulWidget {
   const UsersScreen({super.key});
 
@@ -141,16 +141,6 @@ class _UsersScreenState extends State<UsersScreen> {
             if (!active) const Pill('Inactivo', color: AppColors.grey),
             if (asInt(u['failed_attempts']) > 0 && !blocked)
               Pill('${asInt(u['failed_attempts'])} intentos fallidos', color: AppColors.amber),
-            // Último ingreso (lo guarda el servidor en cada inicio de sesión)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.schedule, size: 14, color: Theme.of(context).hintColor),
-                const SizedBox(width: 4),
-                Text(lastLogin(u['last_login_at']),
-                    style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor)),
-              ],
-            ),
           ],
         ),
         trailing: isMe
