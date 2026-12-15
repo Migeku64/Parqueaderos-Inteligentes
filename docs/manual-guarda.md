@@ -9,4 +9,4 @@
 4. Arriba se ve el contador «Vehículos dentro ahora» y las celdas libres.
 5. **Solo consultar placa** muestra el estado sin registrar nada.
 6. En **Mapa** y **Movimientos** puede revisar las celdas y el historial.
-7. El botón **A+** de la barra superior agranda la letra de toda la app; tóquelo otra vez para volver a la normal.
+7. El botón **A+** de la barra superior cambia el tamaño de la letra de toda la app: pequeña, mediana, grande o muy grande.

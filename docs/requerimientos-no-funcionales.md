@@ -15,5 +15,5 @@
 | RNF 11 Disponibilidad continua | Igual que el RNF 01 | Parcial: plan gratuito |
 | RNF 12 Mantenibilidad | Código por módulos y pruebas automáticas | Completo |
 | RNF 13 Portabilidad | Android, iOS y Windows | Parcial: sin versión web oficial |
-| RNF 14 Interfaz intuitiva | Menú por rol, colores por estado, modo oscuro, letra grande, en español | Completo |
+| RNF 14 Interfaz intuitiva | Menú por rol, colores por estado, modo oscuro, cuatro tamaños de letra, estados con ícono y nombre (no solo color), en español | Completo |
 | RNF 15 Protección contra accesos | Bloqueo, alertas, último ingreso, ingreso anterior y aviso de privacidad | Completo |

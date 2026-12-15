@@ -33,14 +33,14 @@ class ParqueaderoApp extends StatelessWidget {
         theme: buildTheme(),
         darkTheme: buildTheme(brightness: Brightness.dark),
         themeMode: mode,
-        // «Letra grande»: agranda la letra de toda la app sobre el tamaño que tenga el dispositivo
-        builder: (context, child) => ValueListenableBuilder<bool>(
+        // Tamaño de letra elegido con «A+», sobre el tamaño que tenga el dispositivo
+        builder: (context, child) => ValueListenableBuilder<int>(
           valueListenable: fontController,
-          builder: (context, big, _) {
+          builder: (context, size, _) {
             final mq = MediaQuery.of(context);
             final base = mq.textScaler.scale(1);
             return MediaQuery(
-              data: mq.copyWith(textScaler: TextScaler.linear(base * FontSizeController.factorFor(big))),
+              data: mq.copyWith(textScaler: TextScaler.linear(base * FontSizeController.factorFor(size))),
               child: child ?? const SizedBox(),
             );
           },

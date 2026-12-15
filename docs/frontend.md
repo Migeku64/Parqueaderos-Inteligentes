@@ -25,5 +25,5 @@ app/lib/
 | Guarda | Control de acceso, Mapa, Movimientos | Barra inferior |
 | Residente | Mi parqueadero, Sorteos, Disponibilidad, Ayuda | Barra inferior |
 
-Todos tienen la campana de notificaciones, el modo claro u oscuro, la letra grande (A+) y el menú del perfil
+Todos tienen la campana de notificaciones, el modo claro u oscuro, el tamaño de letra (A+) y el menú del perfil
 (cambiar contraseña, cerrar sesión e ingreso anterior).

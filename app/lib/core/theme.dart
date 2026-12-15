@@ -169,41 +169,43 @@ class ThemeController extends ValueNotifier<ThemeMode> {
 
 final themeController = ThemeController();
 
-/// Letra grande para quien lee con dificultad. Se guarda en el dispositivo.
-class FontSizeController extends ValueNotifier<bool> {
-  FontSizeController() : super(false);
+/// Tamaño de letra de toda la app: pequeña, mediana, grande o muy grande. Se guarda en el dispositivo.
+class FontSizeController extends ValueNotifier<int> {
+  FontSizeController() : super(normal);
 
-  static const _key = 'letra_grande';
+  static const _key = 'tamano_letra';
 
-  /// Cuánto se agranda la letra con «Letra grande».
-  static const bigFactor = 1.25;
+  static const labels = ['Pequeña', 'Mediana', 'Grande', 'Muy grande'];
 
-  bool get isBig => value;
+  /// Cuánto cambia la letra en cada tamaño (se aplica sobre el tamaño que ya tenga el dispositivo).
+  static const factors = [0.9, 1.0, 1.2, 1.4];
 
-  /// Factor que se suma al tamaño de letra que ya tenga el dispositivo.
-  static double factorFor(bool big) => big ? bigFactor : 1.0;
+  /// Mediana: el tamaño normal.
+  static const normal = 1;
+
+  static double factorFor(int size) => factors[size.clamp(0, factors.length - 1)];
 
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      value = prefs.getBool(_key) ?? false;
+      value = (prefs.getInt(_key) ?? normal).clamp(0, factors.length - 1);
     } catch (_) {
-      value = false;
+      value = normal;
     }
   }
 
-  Future<void> toggle() async {
-    value = !value;
+  Future<void> set(int size) async {
+    value = size.clamp(0, factors.length - 1);
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_key, value);
+      await prefs.setInt(_key, value);
     } catch (_) {}
   }
 }
 
 final fontController = FontSizeController();
 
-/// Botón «A+» para agrandar la letra de toda la app (y «A» para volver a la normal).
+/// Botón «A+»: abre la lista de tamaños de letra (pequeña, mediana, grande o muy grande).
 class FontSizeButton extends StatelessWidget {
   const FontSizeButton({super.key, this.color});
 
@@ -211,20 +213,32 @@ class FontSizeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
+    return ValueListenableBuilder<int>(
       valueListenable: fontController,
-      builder: (context, big, _) {
+      builder: (context, size, _) {
         final c = color ?? IconTheme.of(context).color;
-        return IconButton(
-          tooltip: big ? 'Letra normal' : 'Letra grande',
-          onPressed: fontController.toggle,
-          style: big ? IconButton.styleFrom(backgroundColor: (c ?? Colors.white).withAlpha(40)) : null,
-          // Tamaño fijo para que el botón no crezca con la letra grande
+        return PopupMenuButton<int>(
+          tooltip: 'Tamaño de letra',
+          initialValue: size,
+          onSelected: fontController.set,
+          // Tamaño fijo para que el botón no cambie con la letra
           icon: Text(
-            big ? 'A' : 'A+',
+            'A+',
             textScaler: TextScaler.noScaling,
             style: TextStyle(color: c, fontSize: 18, fontWeight: FontWeight.w800),
           ),
+          itemBuilder: (context) => [
+            for (var i = 0; i < FontSizeController.labels.length; i++)
+              CheckedPopupMenuItem<int>(
+                value: i,
+                checked: i == size,
+                // Cada opción se ve en su propio tamaño
+                child: Text(
+                  FontSizeController.labels[i],
+                  textScaler: TextScaler.linear(FontSizeController.factors[i]),
+                ),
+              ),
+          ],
         );
       },
     );

@@ -9,4 +9,4 @@
 5. **Ayuda:** preguntas frecuentes, aviso de privacidad y contacto.
 6. **Notificaciones:** en la campana; deslice a la izquierda para marcarlas como leídas y a la derecha para borrarlas.
 7. En el menú del perfil verá su ingreso anterior: si no lo reconoce, cambie la contraseña y avise a la administración.
-8. El botón **A+** de la barra superior agranda la letra de toda la app; tóquelo otra vez para volver a la normal.
+8. El botón **A+** de la barra superior cambia el tamaño de la letra de toda la app: pequeña, mediana, grande o muy grande.
