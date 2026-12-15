@@ -11,6 +11,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await session.init();
   await themeController.load();
+  await fontController.load();
   runApp(const ParqueaderoApp());
 }
 
@@ -32,6 +33,18 @@ class ParqueaderoApp extends StatelessWidget {
         theme: buildTheme(),
         darkTheme: buildTheme(brightness: Brightness.dark),
         themeMode: mode,
+        // «Letra grande»: agranda la letra de toda la app sobre el tamaño que tenga el dispositivo
+        builder: (context, child) => ValueListenableBuilder<bool>(
+          valueListenable: fontController,
+          builder: (context, big, _) {
+            final mq = MediaQuery.of(context);
+            final base = mq.textScaler.scale(1);
+            return MediaQuery(
+              data: mq.copyWith(textScaler: TextScaler.linear(base * FontSizeController.factorFor(big))),
+              child: child ?? const SizedBox(),
+            );
+          },
+        ),
         home: ListenableBuilder(
           listenable: session,
           builder: (context, _) {

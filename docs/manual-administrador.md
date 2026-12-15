@@ -14,3 +14,4 @@
 7. **Usuarios:** crear cuentas, cambiar roles, bloquear, desbloquear, restablecer contraseñas y ver el último ingreso
    (filtro «Nunca han ingresado»).
 8. **Auditoría y respaldos:** acciones registradas, informe semanal, «Respaldar ahora» y descarga de copias.
+9. El botón **A+** de la barra superior agranda la letra de toda la app; tóquelo otra vez para volver a la normal.

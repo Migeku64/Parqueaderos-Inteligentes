@@ -2,6 +2,7 @@
 
 ## Diciembre de 2026
 
+- Letra grande: botón A+ en la barra superior y en el inicio de sesión; la app lo recuerda.
 - Lista de revisión para el administrador: servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo, con «Arreglar».
 - Fechas calculadas en hora de Colombia: «hoy», la gráfica de 7 días, los filtros por fecha y los recordatorios (la base trabaja en UTC).
 - Mapa: la celda asignada cuyo carro salió cuenta como libre en «Celdas libres», que lleva al mapa filtrado.

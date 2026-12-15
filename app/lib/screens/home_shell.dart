@@ -184,6 +184,7 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
         actions: [
+          const FontSizeButton(),
           const ThemeToggleButton(),
           ListenableBuilder(
             listenable: session,

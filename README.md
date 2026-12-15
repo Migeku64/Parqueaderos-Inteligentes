@@ -20,6 +20,7 @@ Roles: **Administrador**, **Guarda de seguridad** y **Residente** (Tabla 1 del d
 
 ## Novedades
 
+- **Letra grande:** el botón **A+** de la barra superior (y del inicio de sesión) agranda la letra de toda la app; se recuerda en el dispositivo.
 - **Lista de revisión:** desde el Inicio, el administrador ve en un solo paso si todo está listo (servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo), con un botón «Arreglar» para cada punto pendiente.
 - **Hora del sorteo configurable:** cada ciclo tiene fecha **y hora** de sorteo (antes siempre a las 8:00 a. m.). Si se cambian, los residentes reciben el aviso «Sorteo reprogramado».
 - **Propietario o arrendatario:** cada residente se marca como uno u otro, con filtros en *Residentes*.
@@ -257,7 +258,7 @@ cd backend
 # usa una base separada para no borrar sus datos
 DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 25 pruebas de integración
 cd ../app
-flutter test   # 14 pruebas
+flutter test   # 15 pruebas
 ```
 En Windows (PowerShell): `$env:DATABASE_URL="postgres://..."; npm test`.
 

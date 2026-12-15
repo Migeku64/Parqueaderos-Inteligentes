@@ -288,6 +288,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    const FontSizeButton(color: Colors.white),
                     const ThemeToggleButton(color: Colors.white),
                     IconButton(
                       tooltip: 'Configurar servidor',

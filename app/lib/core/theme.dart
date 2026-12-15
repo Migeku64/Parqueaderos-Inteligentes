@@ -169,6 +169,68 @@ class ThemeController extends ValueNotifier<ThemeMode> {
 
 final themeController = ThemeController();
 
+/// Letra grande para quien lee con dificultad. Se guarda en el dispositivo.
+class FontSizeController extends ValueNotifier<bool> {
+  FontSizeController() : super(false);
+
+  static const _key = 'letra_grande';
+
+  /// Cuánto se agranda la letra con «Letra grande».
+  static const bigFactor = 1.25;
+
+  bool get isBig => value;
+
+  /// Factor que se suma al tamaño de letra que ya tenga el dispositivo.
+  static double factorFor(bool big) => big ? bigFactor : 1.0;
+
+  Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      value = prefs.getBool(_key) ?? false;
+    } catch (_) {
+      value = false;
+    }
+  }
+
+  Future<void> toggle() async {
+    value = !value;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_key, value);
+    } catch (_) {}
+  }
+}
+
+final fontController = FontSizeController();
+
+/// Botón «A+» para agrandar la letra de toda la app (y «A» para volver a la normal).
+class FontSizeButton extends StatelessWidget {
+  const FontSizeButton({super.key, this.color});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: fontController,
+      builder: (context, big, _) {
+        final c = color ?? IconTheme.of(context).color;
+        return IconButton(
+          tooltip: big ? 'Letra normal' : 'Letra grande',
+          onPressed: fontController.toggle,
+          style: big ? IconButton.styleFrom(backgroundColor: (c ?? Colors.white).withAlpha(40)) : null,
+          // Tamaño fijo para que el botón no crezca con la letra grande
+          icon: Text(
+            big ? 'A' : 'A+',
+            textScaler: TextScaler.noScaling,
+            style: TextStyle(color: c, fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Botón de sol / luna para cambiar entre modo claro y oscuro.
 class ThemeToggleButton extends StatelessWidget {
   const ThemeToggleButton({super.key, this.color});

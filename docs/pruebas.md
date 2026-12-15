@@ -5,7 +5,7 @@
 | Parte | Cantidad | Cómo se ejecutan |
 |---|---|---|
 | Servidor | 25 | `cd backend` y `npm test` (usa una base PostgreSQL de prueba) |
-| App | 14 | `cd app` y `flutter test` |
+| App | 15 | `cd app` y `flutter test` |
 
 Las pruebas del servidor recorren las reglas contra una base real: sorteo e IPA, permisos por rol, entradas y
 salidas, bloqueo, respaldos, notificaciones, sorteo automático a la hora programada, aviso de privacidad, reportes y lista de revisión. Una prueba verifica que el último día de la gráfica del Inicio sea hoy en hora de

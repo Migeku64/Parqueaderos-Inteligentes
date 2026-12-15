@@ -202,13 +202,7 @@ class _Summary extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(checklistSubtitle(falta, revisar), style: const TextStyle(color: Colors.white)),
                 const SizedBox(height: 6),
-                Row(
-                  children: [
-                    const Icon(Icons.cloud_done_outlined, color: Colors.white, size: 18),
-                    const SizedBox(width: 6),
-                    Expanded(child: Text(server, style: const TextStyle(color: Colors.white))),
-                  ],
-                ),
+                Text(server, style: const TextStyle(color: Colors.white)),
               ],
             ),
           ),
