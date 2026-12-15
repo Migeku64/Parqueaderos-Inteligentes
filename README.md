@@ -280,7 +280,6 @@ app/
 - **Hora de Colombia:** «hoy», la gráfica de los últimos 7 días, los filtros por fecha y los recordatorios se calculan con la hora de Colombia, aunque la base de datos trabaje en UTC.
 - **Próximo sorteo en el Inicio:** si no hay ciclo activo, el panel dice cuándo es el próximo sorteo o qué falta hacer.
 - **Celdas libres:** en el Inicio cuentan también las celdas asignadas cuyo carro salió, y al tocarlas se abre el mapa con esas celdas.
-- **Todo en español:** calendario, reloj y avisos con fechas día/mes/año.
 - **Tipo de residente en los reportes:** «Mi parqueadero» y el reporte de asignaciones muestran si es propietario o arrendatario.
 - **Hora del sorteo configurable:** cada ciclo tiene fecha **y hora** de sorteo (antes siempre a las 8:00 a. m.). Si se cambian, los residentes reciben el aviso «Sorteo reprogramado».
 - **Propietario o arrendatario:** cada residente se marca como uno u otro, con filtros en *Residentes*.
