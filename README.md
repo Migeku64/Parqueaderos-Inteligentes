@@ -22,6 +22,13 @@ Roles: **Administrador**, **Guarda de seguridad** y **Residente** (Tabla 1 del d
 
 - **Tamaño de letra:** el botón **A+** de la barra superior (y del inicio de sesión) deja elegir letra pequeña, mediana, grande o muy grande para toda la app; se recuerda en el dispositivo.
 - **Lista de revisión:** desde el Inicio, el administrador ve en un solo paso si todo está listo (servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo), con un botón «Arreglar» para cada punto pendiente.
+- **Aviso de privacidad (Ley 1581 de 2012):** la primera vez que cada usuario (administrador, guarda o residente) inicia sesión debe aceptarlo para continuar; la fecha de aceptación queda guardada como prueba y en la auditoría. También se puede leer desde el inicio de sesión y desde *Ayuda*.
+- **Accesibilidad:** ningún estado depende solo del color: cada uno tiene su ícono y su nombre (útil para personas daltónicas), además del modo claro u oscuro.
+- **Hora de Colombia:** «hoy», la gráfica de los últimos 7 días, los filtros por fecha y los recordatorios se calculan con la hora de Colombia, aunque la base de datos trabaje en UTC.
+- **Próximo sorteo en el Inicio:** si no hay ciclo activo, el panel dice cuándo es el próximo sorteo o qué falta hacer.
+- **Celdas libres:** en el Inicio cuentan también las celdas asignadas cuyo carro salió, y al tocarlas se abre el mapa con esas celdas.
+- **Todo en español:** calendario, reloj y avisos con fechas día/mes/año.
+- **Tipo de residente en los reportes:** «Mi parqueadero» y el reporte de asignaciones muestran si es propietario o arrendatario.
 - **Hora del sorteo configurable:** cada ciclo tiene fecha **y hora** de sorteo (antes siempre a las 8:00 a. m.). Si se cambian, los residentes reciben el aviso «Sorteo reprogramado».
 - **Propietario o arrendatario:** cada residente se marca como uno u otro, con filtros en *Residentes*.
 - **Último ingreso:** en *Usuarios* se ve el último ingreso de cada cuenta y el filtro «Nunca han ingresado»; en el menú del perfil cada usuario ve su **ingreso anterior**.
