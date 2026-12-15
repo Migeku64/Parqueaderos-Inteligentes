@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/session.dart';
 import 'core/theme.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
+import 'widgets/common.dart';
 import 'widgets/privacy.dart';
 
 Future<void> main() async {
@@ -12,6 +14,8 @@ Future<void> main() async {
   await session.init();
   await themeController.load();
   await fontController.load();
+  // F5 o Ctrl+R recargan los datos de la pantalla (útil en la app de Windows)
+  HardwareKeyboard.instance.addHandler(refreshKeyHandler);
   runApp(const ParqueaderoApp());
 }
 

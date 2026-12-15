@@ -245,7 +245,7 @@ cd backend
 # usa una base separada para no borrar sus datos
 DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 25 pruebas de integración
 cd ../app
-flutter test   # 15 pruebas
+flutter test   # 16 pruebas
 ```
 En Windows (PowerShell): `$env:DATABASE_URL="postgres://..."; npm test`.
 
@@ -273,6 +273,7 @@ app/
 
 ## Novedades
 
+- **Actualizar con el teclado:** en la app de Windows (y en la web), **F5** o **Ctrl+R** recargan los datos de la pantalla, como en un navegador; en el celular se desliza hacia abajo.
 - **Tamaño de letra:** el botón **A+** de la barra superior (y del inicio de sesión) deja elegir letra pequeña, mediana, grande o muy grande para toda la app; se recuerda en el dispositivo.
 - **Lista de revisión:** desde el Inicio, el administrador ve en un solo paso si todo está listo (servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo), con un botón «Arreglar» para cada punto pendiente.
 - **Aviso de privacidad (Ley 1581 de 2012):** la primera vez que cada usuario (administrador, guarda o residente) inicia sesión debe aceptarlo para continuar; la fecha de aceptación queda guardada como prueba y en la auditoría. También se puede leer desde el inicio de sesión y desde *Ayuda*.

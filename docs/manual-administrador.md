@@ -15,3 +15,4 @@
    ingresado (filtro «Nunca han ingresado»).
 8. **Auditoría y respaldos:** acciones registradas, informe semanal, «Respaldar ahora» y descarga de copias.
 9. El botón **A+** de la barra superior cambia el tamaño de la letra de toda la app: pequeña, mediana, grande o muy grande.
+10. En el computador, **F5** o **Ctrl+R** actualizan los datos de la pantalla; en el celular, deslice hacia abajo.

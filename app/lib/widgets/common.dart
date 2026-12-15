@@ -1,14 +1,33 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/api.dart';
 import '../core/realtime.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 
+/// Aviso para recargar los datos de todas las pantallas abiertas (F5 o Ctrl+R).
+final refreshAll = ValueNotifier<int>(0);
+
+void requestRefresh() => refreshAll.value++;
+
+/// F5 o Ctrl+R en el teclado: recarga los datos de la pantalla, como en un navegador.
+/// Se registra una sola vez en main.dart y funciona sin importar qué elemento tenga el foco.
+bool refreshKeyHandler(KeyEvent e) {
+  if (e is! KeyDownEvent) return false;
+  final ctrl = HardwareKeyboard.instance.isControlPressed || HardwareKeyboard.instance.isMetaPressed;
+  if (e.logicalKey == LogicalKeyboardKey.f5 || (ctrl && e.logicalKey == LogicalKeyboardKey.keyR)) {
+    requestRefresh();
+    return true;
+  }
+  return false;
+}
+
 /// Carga datos de la API y muestra cargando / error / contenido.
-/// Se recarga automáticamente cuando llega alguno de los eventos [reloadOn] por WebSocket.
+/// Se recarga automáticamente cuando llega alguno de los eventos [reloadOn] por WebSocket
+/// y cuando se presiona F5 o Ctrl+R.
 class Loader<T> extends StatefulWidget {
   const Loader({
     super.key,
@@ -36,6 +55,7 @@ class _LoaderState<T> extends State<Loader<T>> {
   void initState() {
     super.initState();
     _reload();
+    refreshAll.addListener(_reload);
     if (widget.reloadOn.isNotEmpty) {
       _sub = session.realtime.events.listen((e) {
         if (widget.reloadOn.contains(e.event)) {
@@ -48,6 +68,7 @@ class _LoaderState<T> extends State<Loader<T>> {
 
   @override
   void dispose() {
+    refreshAll.removeListener(_reload);
     _sub?.cancel();
     _debounce?.cancel();
     super.dispose();

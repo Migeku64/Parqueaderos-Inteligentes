@@ -2,6 +2,7 @@
 
 ## Diciembre de 2026
 
+- F5 o Ctrl+R recargan los datos de la pantalla en la app de Windows y en la web.
 - Usuarios: la lista ya no muestra cuándo ingresó cada cuenta; los ingresos quedan solo en la auditoría.
 - Tamaño de letra (pequeña, mediana, grande o muy grande) con el botón A+ en la barra superior y en el inicio de sesión; la app lo recuerda.
 - Lista de revisión para el administrador: servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo, con «Arreglar».
