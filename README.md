@@ -20,6 +20,7 @@ Roles: **Administrador**, **Guarda de seguridad** y **Residente** (Tabla 1 del d
 
 ## Novedades
 
+- **Lista de revisión:** desde el Inicio, el administrador ve en un solo paso si todo está listo (servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo), con un botón «Arreglar» para cada punto pendiente.
 - **Hora del sorteo configurable:** cada ciclo tiene fecha **y hora** de sorteo (antes siempre a las 8:00 a. m.). Si se cambian, los residentes reciben el aviso «Sorteo reprogramado».
 - **Propietario o arrendatario:** cada residente se marca como uno u otro, con filtros en *Residentes*.
 - **Último ingreso:** en *Usuarios* se ve el último ingreso de cada cuenta y el filtro «Nunca han ingresado»; en el menú del perfil cada usuario ve su **ingreso anterior**.
@@ -254,9 +255,9 @@ contraseña, ciclo por terminar y falla del respaldo automático.
 ```bash
 cd backend
 # usa una base separada para no borrar sus datos
-DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 24 pruebas de integración
+DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 25 pruebas de integración
 cd ../app
-flutter test   # 13 pruebas
+flutter test   # 14 pruebas
 ```
 En Windows (PowerShell): `$env:DATABASE_URL="postgres://..."; npm test`.
 

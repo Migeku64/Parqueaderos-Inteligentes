@@ -27,6 +27,7 @@ Permisos: **ADMIN** (administrador), **STAFF** (administrador o guarda), **RESID
 | GET/POST | `/movements` | STAFF | Entradas y salidas |
 | POST | `/movements/reader` | Llave de dispositivo | Lectura automática de placas |
 | GET | `/dashboard` | STAFF | Indicadores del panel |
+| GET | `/checklist` | ADMIN | Lista de revisión: qué está listo, qué revisar y qué falta |
 | GET | `/reports/:type` | ADMIN | Reportes en JSON, PDF, Excel o CSV |
 | GET | `/me/summary` | RESIDENT | Vista del residente |
 | GET/POST/DELETE | `/notifications` | ANY | Notificaciones |

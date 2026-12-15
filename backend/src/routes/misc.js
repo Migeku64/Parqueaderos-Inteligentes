@@ -11,6 +11,8 @@ import { toPdf, toXlsx } from '../services/export.js';
 import { auditSummary, sendAuditReport } from '../services/auditReport.js';
 import { evaluateResidents } from '../services/draw.js';
 import { getResident } from './residents.js';
+import { emailEnabled, emailConfig } from '../services/email.js';
+import { fmtFecha } from '../fechas.js';
 
 const RESIDENT = requireRole('residente');
 
@@ -156,6 +158,98 @@ export default function miscRoutes(r) {
   r.post('/audit/report', ADMIN, async (ctx) =>
     sendAuditReport({ userId: ctx.user.id, days: Math.min(Math.max(Number(ctx.body.days) || 7, 1), 90) }),
   );
+
+  // ---------- Lista de revisión ----------
+  // Revisa en un solo paso que todo esté listo para operar: servidor, celdas, residentes,
+  // ciclo, sorteo, guardas, respaldo y correo. Cada punto: ok (listo), revisar o falta.
+  r.get('/checklist', ADMIN, async () => {
+    const t0 = Date.now();
+    await sql`SELECT 1`;
+    const dbMs = Date.now() - t0;
+    const [c] = await sql`
+      SELECT (SELECT count(*)::int FROM celda WHERE activo) AS spots,
+             (SELECT count(*)::int FROM celda WHERE activo AND para_discapacidad) AS disabled_spots,
+             (SELECT count(*)::int FROM residente WHERE estado = 'activo') AS residents,
+             (SELECT count(*)::int FROM cuenta_usuario WHERE rol = 'guarda' AND activo AND NOT bloqueado) AS guards`;
+    const [active] = await sql`
+      SELECT c.nombre, c.fecha_fin,
+             c.fecha_fin - (now() AT TIME ZONE ${config.timezone})::date AS days_left,
+             (SELECT count(*)::int FROM asignacion a WHERE a.ciclo_id = c.id AND a.estado = 'vigente') AS assigned,
+             (SELECT count(*)::int FROM asignacion a JOIN residente r ON r.id = a.residente_id
+               WHERE a.ciclo_id = c.id AND a.estado = 'vigente' AND r.deuda > 0) AS with_debt
+      FROM ciclo c WHERE c.estado = 'activo'`;
+    const [next] = await sql`SELECT nombre, fecha_inicio FROM ciclo WHERE estado = 'planeado' ORDER BY fecha_inicio LIMIT 1`;
+    const [backup] = await sql`
+      SELECT estado, error, creado_en, extract(epoch FROM now() - creado_en)::int AS seconds_ago
+      FROM respaldo ORDER BY creado_en DESC LIMIT 1`;
+
+    const items = [];
+    const add = (id, title, status, detail, section = null) => items.push({ id, title, status, detail, section });
+
+    add('servidor', 'Servidor y base de datos', 'ok', `Responden bien (base de datos en ${dbMs} ms).`);
+
+    if (c.spots > 0) {
+      add('celdas', 'Celdas', 'ok',
+        `${c.spots} celdas activas${c.disabled_spots ? `, ${c.disabled_spots} para personas con discapacidad` : ''}.`);
+    } else {
+      add('celdas', 'Celdas', 'falta', 'No hay celdas activas. Créelas en el mapa.', 'Mapa');
+    }
+
+    if (c.residents > 0) add('residentes', 'Residentes', 'ok', `${c.residents} residentes activos.`);
+    else add('residentes', 'Residentes', 'falta', 'No hay residentes. Regístrelos o cárguelos desde Excel.', 'Residentes');
+
+    if (active) {
+      const days = Number(active.days_left);
+      if (days <= 7) {
+        add('ciclo', 'Ciclo activo', 'revisar',
+          `${active.name} termina el ${fmtFecha(active.end_date)} (${days <= 0 ? 'hoy' : `en ${days} días`}). Prepare el siguiente ciclo.`,
+          'Ciclos y sorteos');
+      } else {
+        add('ciclo', 'Ciclo activo', 'ok', `${active.name}, hasta el ${fmtFecha(active.end_date)} (quedan ${days} días).`);
+      }
+      if (active.assigned > 0) add('sorteo', 'Sorteo y asignaciones', 'ok', `${active.assigned} celdas asignadas en el ciclo.`);
+      else add('sorteo', 'Sorteo y asignaciones', 'falta', 'El ciclo activo no tiene celdas asignadas. Haga el sorteo.', 'Ciclos y sorteos');
+    } else if (next) {
+      add('ciclo', 'Ciclo activo', 'revisar',
+        `No hay ciclo activo. El próximo es ${next.name} y empieza el ${fmtFecha(next.start_date)}.`, 'Ciclos y sorteos');
+      add('sorteo', 'Sorteo y asignaciones', 'revisar', 'Sin ciclo activo todavía no hay asignaciones.', 'Ciclos y sorteos');
+    } else {
+      add('ciclo', 'Ciclo activo', 'falta', 'No hay ningún ciclo. Cree uno con sus fechas.', 'Ciclos y sorteos');
+      add('sorteo', 'Sorteo y asignaciones', 'falta', 'Sin ciclo no se puede hacer el sorteo.', 'Ciclos y sorteos');
+    }
+
+    if (c.guards > 0) add('guardas', 'Cuentas de guarda', 'ok', `${c.guards} ${c.guards === 1 ? 'cuenta activa' : 'cuentas activas'} para la portería.`);
+    else add('guardas', 'Cuentas de guarda', 'falta', 'No hay cuentas de guarda activas. Cree una en Usuarios.', 'Usuarios');
+
+    if (active && active.with_debt > 0) {
+      add('deudas', 'Residentes con celda y deuda', 'revisar',
+        `${active.with_debt} ${active.with_debt === 1 ? 'residente con celda tiene' : 'residentes con celda tienen'} deuda.`, 'Residentes');
+    } else {
+      add('deudas', 'Residentes con celda y deuda', 'ok', 'Ningún residente con celda tiene deuda.');
+    }
+
+    const limit = (config.backupIntervalHours + 2) * 3600;
+    if (!backup) {
+      add('respaldo', 'Respaldo', 'falta', 'Todavía no hay respaldos. Haga uno ahora.', 'Auditoría y respaldos');
+    } else if (backup.status !== 'ok') {
+      add('respaldo', 'Respaldo', 'revisar', `El último respaldo falló: ${backup.error || 'sin detalle'}.`, 'Auditoría y respaldos');
+    } else {
+      const h = Math.floor(backup.seconds_ago / 3600);
+      const ago = h < 1 ? 'hace menos de una hora' : h === 1 ? 'hace 1 hora' : h < 48 ? `hace ${h} horas` : `hace ${Math.floor(h / 24)} días`;
+      if (backup.seconds_ago <= limit) add('respaldo', 'Respaldo', 'ok', `El último respaldo salió bien ${ago}.`);
+      else add('respaldo', 'Respaldo', 'revisar', `El último respaldo es de ${ago}. Haga uno ahora.`, 'Auditoría y respaldos');
+    }
+
+    if (emailEnabled() && emailConfig().admins.length) add('correo', 'Correo', 'ok', 'Los avisos y respaldos se envían por correo.');
+    else add('correo', 'Correo', 'revisar', 'El correo no está configurado: los avisos solo llegan dentro de la app.');
+
+    return {
+      items,
+      ok: items.filter((i) => i.status === 'ok').length,
+      revisar: items.filter((i) => i.status === 'revisar').length,
+      falta: items.filter((i) => i.status === 'falta').length,
+    };
+  });
 
   // ---------- Respaldos ----------
   r.get('/backups', ADMIN, async () => sql`

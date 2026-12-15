@@ -778,3 +778,20 @@ test('auditoría automática: alertas, informe semanal y exportación', async ()
 
 after(() => brevo.close());
 
+test('lista de revisión: puntos listos, por revisar y que faltan', async () => {
+  const res = await api('GET', '/checklist');
+  assert.equal(res.status, 200);
+  const items = res.data.items;
+  const ids = items.map((i) => i.id);
+  for (const id of ['servidor', 'celdas', 'residentes', 'ciclo', 'sorteo', 'guardas', 'deudas', 'respaldo', 'correo']) {
+    assert.ok(ids.includes(id), `falta el punto ${id}`);
+  }
+  for (const i of items) assert.ok(['ok', 'revisar', 'falta'].includes(i.status), `${i.id}: ${i.status}`);
+  assert.equal(res.data.ok + res.data.revisar + res.data.falta, items.length);
+  assert.equal(items.find((i) => i.id === 'servidor').status, 'ok');
+  assert.equal(items.find((i) => i.id === 'celdas').status, 'ok');
+  // Los puntos que no están listos dicen a qué sección ir a arreglarlos (salvo el correo, que es configuración)
+  for (const i of items.filter((x) => x.status !== 'ok' && x.id !== 'correo')) assert.ok(i.section, `${i.id} sin sección`);
+  // Solo la administración puede verla
+  assert.equal((await api('GET', '/checklist', null, 'guarda')).status, 403);
+});

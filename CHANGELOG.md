@@ -2,6 +2,7 @@
 
 ## Diciembre de 2026
 
+- Lista de revisión para el administrador: servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo, con «Arreglar».
 - Fechas calculadas en hora de Colombia: «hoy», la gráfica de 7 días, los filtros por fecha y los recordatorios (la base trabaja en UTC).
 - Mapa: la celda asignada cuyo carro salió cuenta como libre en «Celdas libres», que lleva al mapa filtrado.
 - Hora del sorteo configurable por ciclo; aviso «Sorteo reprogramado»; sorteo automático a la hora exacta.

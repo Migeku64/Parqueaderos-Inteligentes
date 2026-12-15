@@ -1,7 +1,8 @@
 # Manual del administrador
 
 1. **Inicio:** celdas libres, vehículos dentro, entradas y rechazos del día, ciclo actual y próximo sorteo.
-   Cada indicador lleva a su detalle.
+   Cada indicador lleva a su detalle. El botón «Lista de revisión» revisa si todo está listo para operar (servidor,
+   celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo) y «Arreglar» lleva a lo que falta.
 2. **Mapa:** las 50 celdas en tiempo real; asignar, cancelar, activar, desactivar o eliminar celdas.
 3. **Residentes:** registrar, editar y buscar por nombre, documento, casa o placa. Filtros: Con deuda, Propietarios y
    Arrendatarios. «Marcar al día» deja la deuda en cero.

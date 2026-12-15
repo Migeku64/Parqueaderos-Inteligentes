@@ -5,6 +5,7 @@ import '../../core/navigation.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import 'checklist_screen.dart';
 
 /// Dashboard administrativo (RF14): ocupación, ciclo activo, movimientos del día.
 class DashboardScreen extends StatelessWidget {
@@ -71,7 +72,18 @@ class DashboardScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: 24),
             children: [
-              const PageHeader(title: 'Panel de administración', subtitle: 'Resumen en tiempo real'),
+              PageHeader(
+                title: 'Panel de administración',
+                subtitle: 'Resumen en tiempo real',
+                actions: [
+                  FilledButton.tonalIcon(
+                    onPressed: () =>
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChecklistScreen())),
+                    icon: const Icon(Icons.checklist),
+                    label: const Text('Lista de revisión'),
+                  ),
+                ],
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: wide
