@@ -501,6 +501,8 @@ test('reportes JSON y CSV, auditoría, dashboard y respaldo', async () => {
   assert.equal(b.status, 201);
   assert.equal(b.data.status, 'ok');
   const dl = await fetch(`${base}/backups/${b.data.id}/download`, { headers: { Authorization: `Bearer ${tokens.admin}` } });
+  // Llega como archivo: la app lo guarda sin confundirlo con un error de la API
+  assert.equal(dl.headers.get('content-type'), 'application/octet-stream');
   const json = await dl.json();
   assert.ok(json.tables.residente.length >= 300);
 

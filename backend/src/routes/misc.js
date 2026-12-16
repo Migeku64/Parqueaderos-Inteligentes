@@ -285,7 +285,8 @@ export default function miscRoutes(r) {
     if (content) {
       ctx.sent = true;
       ctx.res.writeHead(200, {
-        'Content-Type': 'application/json',
+        // Se envía como archivo (no como respuesta JSON de la API) para que la app lo guarde tal cual
+        'Content-Type': 'application/octet-stream',
         'Content-Length': content.length,
         'Content-Disposition': `attachment; filename="${rec.file_name}"`,
       });
@@ -298,7 +299,7 @@ export default function miscRoutes(r) {
       const { size } = await stat(file);
       ctx.sent = true;
       ctx.res.writeHead(200, {
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/octet-stream',
         'Content-Length': size,
         'Content-Disposition': `attachment; filename="${rec.file_name}"`,
       });
