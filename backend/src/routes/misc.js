@@ -13,6 +13,7 @@ import { evaluateResidents } from '../services/draw.js';
 import { getResident } from './residents.js';
 import { emailEnabled, emailConfig } from '../services/email.js';
 import { fmtFecha } from '../fechas.js';
+import { findOverstays } from '../services/alerts.js';
 
 const RESIDENT = requireRole('residente');
 
@@ -220,6 +221,16 @@ export default function miscRoutes(r) {
 
     if (c.guards > 0) add('guardas', 'Cuentas de guarda', 'ok', `${c.guards} ${c.guards === 1 ? 'cuenta activa' : 'cuentas activas'} para la portería.`);
     else add('guardas', 'Cuentas de guarda', 'falta', 'No hay cuentas de guarda activas. Cree una en Usuarios.', 'Usuarios');
+
+    const overstays = await findOverstays();
+    if (overstays.length) {
+      const placas = overstays.slice(0, 3).map((x) => `${x.plate} (${x.spot_code})`).join(', ');
+      add('exceso', 'Vehículos con tiempo excedido', 'revisar',
+        `${overstays.length} ${overstays.length === 1 ? 'vehículo sigue' : 'vehículos siguen'} en una celda sin asignación vigente: ${placas}${overstays.length > 3 ? '…' : ''}.`,
+        'Mapa');
+    } else {
+      add('exceso', 'Vehículos con tiempo excedido', 'ok', 'Ningún vehículo está en una celda sin asignación vigente.');
+    }
 
     if (active && active.with_debt > 0) {
       add('deudas', 'Residentes con celda y deuda', 'revisar',

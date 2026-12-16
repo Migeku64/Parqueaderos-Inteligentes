@@ -39,6 +39,7 @@ const REPORTS = {
            AND (${f.from}::date IS NULL OR m.registrado_en >= ${f.from}::date::timestamp AT TIME ZONE ${TZ})
            AND (${f.to}::date IS NULL OR m.registrado_en < (${f.to}::date + 1)::timestamp AT TIME ZONE ${TZ})
       WHERE (${f.spot}::text IS NULL OR s.codigo = upper(${f.spot}))
+        AND (${f.house}::text IS NULL OR h.numero = ${f.house} OR (h.bloque || '-' || h.numero) = upper(${f.house}))
       GROUP BY s.id, s.codigo, s.activo, s.ocupada, a.id, r.nombre_completo, h.bloque, h.numero
       ORDER BY length(s.codigo), s.codigo`,
   },
@@ -103,6 +104,7 @@ const REPORTS = {
         AND (${f.to}::date IS NULL OR c.fecha_inicio <= ${f.to}::date)
         AND (${f.spot}::text IS NULL OR s.codigo = upper(${f.spot}))
         AND (${f.resident_id}::int IS NULL OR r.id = ${f.resident_id}::int)
+        AND (${f.house}::text IS NULL OR h.numero = ${f.house} OR (h.bloque || '-' || h.numero) = upper(${f.house}))
       ORDER BY c.fecha_inicio DESC, length(s.codigo), s.codigo`,
   },
   // Entradas y salidas
@@ -125,12 +127,14 @@ const REPORTS = {
              ua.usuario AS registrado_por
       FROM movimiento_vehiculo m
       LEFT JOIN vehiculo v ON v.id = m.vehiculo_id LEFT JOIN residente r ON r.id = v.residente_id
+      LEFT JOIN vivienda h ON h.id = r.vivienda_id
       LEFT JOIN celda s ON s.id = m.celda_id
       LEFT JOIN cuenta_usuario ua ON ua.id = m.registrado_por
       WHERE (${f.from}::date IS NULL OR m.registrado_en >= ${f.from}::date::timestamp AT TIME ZONE ${TZ})
         AND (${f.to}::date IS NULL OR m.registrado_en < (${f.to}::date + 1)::timestamp AT TIME ZONE ${TZ})
         AND (${f.spot}::text IS NULL OR s.codigo = upper(${f.spot}))
         AND (${f.resident_id}::int IS NULL OR r.id = ${f.resident_id}::int)
+        AND (${f.house}::text IS NULL OR h.numero = ${f.house} OR (h.bloque || '-' || h.numero) = upper(${f.house}))
       ORDER BY m.registrado_en DESC LIMIT 5000`,
   },
 };
@@ -149,6 +153,8 @@ export default function reportRoutes(r) {
       to: q.to || null,
       spot: q.spot || null,
       resident_id: q.resident_id ? Number(q.resident_id) : null,
+      // Casa del residente, por ejemplo 150 o A-12
+      house: q.house ? String(q.house).trim() : null,
     };
     const rows = await rep.run(f);
     const base = `reporte-${ctx.params.type}-${new Date().toISOString().slice(0, 10)}`;

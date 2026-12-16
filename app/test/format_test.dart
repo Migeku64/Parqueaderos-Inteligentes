@@ -43,6 +43,7 @@ void main() {
     expect(lastLogin(DateTime(2026, 11, 28, 19, 30).toIso8601String(), ahora), 'Último ingreso: ayer a las 19:30');
     expect(lastLogin(DateTime(2026, 11, 25, 7, 5).toIso8601String(), ahora), 'Último ingreso: 25/11/2026 a las 07:05');
     expect(previousLogin(null, ahora), 'Este es su primer ingreso');
+    expect(lastLogin(null, ahora), 'Nunca ha ingresado');
     expect(previousLogin(DateTime(2026, 11, 28, 19, 30).toIso8601String(), ahora), 'Ingreso anterior: ayer a las 19:30');
   });
 

@@ -16,4 +16,4 @@
 | RNF 12 Mantenibilidad | Código por módulos y pruebas automáticas | Completo |
 | RNF 13 Portabilidad | Android, iOS y Windows | Parcial: sin versión web oficial |
 | RNF 14 Interfaz intuitiva | Menú por rol, colores por estado, modo oscuro, cuatro tamaños de letra, estados con ícono y nombre (no solo color), en español | Completo |
-| RNF 15 Protección contra accesos | Bloqueo, alertas, registro de ingresos en la auditoría, ingreso anterior y aviso de privacidad | Completo |
+| RNF 15 Protección contra accesos | Bloqueo, alertas, registro de ingresos en la auditoría, último ingreso en la ficha de la cuenta, ingreso anterior y aviso de privacidad | Completo |

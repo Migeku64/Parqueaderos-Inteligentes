@@ -10,7 +10,7 @@ Los 20 requerimientos funcionales están implementados.
 | RF 04 Consulta de disponibilidad | Mapa por colores; el residente lo ve sin datos de otros | Mapa / Disponibilidad |
 | RF 05 Registro de entradas y salidas | Placa con sugerencias, validación, destello y sonido | Control de acceso |
 | RF 06 Generación de reportes | Cuatro reportes con filtros de fechas | Reportes |
-| RF 07 Gestión de usuarios | Roles, activación, desactivación y cuentas sin uso | Usuarios |
+| RF 07 Gestión de usuarios | Roles, activación, desactivación, cuentas sin uso y ficha con el último ingreso | Usuarios |
 | RF 08 Validación de disponibilidad | Conteo de celdas libres y una celda por persona y ciclo | Simular sorteo |
 | RF 09 Consulta de historial | Movimientos, asignaciones e IPA del residente | Movimientos, Sorteos |
 | RF 10 Respaldo automático | Cada 24 h; los últimos 30 en la nube y uno al correo | Auditoría y respaldos |

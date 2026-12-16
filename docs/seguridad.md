@@ -16,6 +16,6 @@
   - un usuario que elimina 5 registros en 10 minutos;
   - un administrador que inicia sesión entre las 10:00 p. m. y las 5:00 a. m.
 - **Ingresos e ingreso anterior:** cada inicio de sesión queda en la auditoría y cada usuario ve en su perfil cuándo
-  entró la vez anterior; en la lista de usuarios no se muestra cuándo ingresó cada cuenta.
+  entró la vez anterior; la administración ve el último ingreso de cada cuenta en su ficha (no en la lista).
 - **Transporte:** HTTPS entre la app y la API, y SSL entre la API y la base de datos.
 - **Datos personales:** aviso de privacidad obligatorio según la Ley 1581 de 2012 (ver [Aviso de privacidad](aviso-privacidad.md)).

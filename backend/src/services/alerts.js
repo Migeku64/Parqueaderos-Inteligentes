@@ -78,6 +78,58 @@ export async function checkNightAdminLogin(user, date = new Date()) {
   return true;
 }
 
+/**
+ * Exceso de tiempo de uso (HU-003): un vehículo sigue dentro de una celda cuando su asignación
+ * ya no está vigente (el ciclo terminó o la asignación se canceló).
+ * Con onlyNew devuelve solo los que aún no tienen alerta.
+ */
+export async function findOverstays({ onlyNew = false } = {}) {
+  return sql`
+    SELECT s.id AS spot_id, s.codigo AS spot_code, m.id AS mov_id, m.placa, m.registrado_en,
+           r.nombre_completo, CASE WHEN h.bloque = '' THEN h.numero ELSE h.bloque || '-' || h.numero END AS house
+    FROM celda s
+    JOIN LATERAL (SELECT * FROM movimiento_vehiculo mv
+                  WHERE mv.celda_id = s.id AND mv.tipo = 'entrada' AND mv.autorizado
+                  ORDER BY mv.registrado_en DESC, mv.id DESC LIMIT 1) m ON TRUE
+    LEFT JOIN vehiculo v ON v.id = m.vehiculo_id
+    LEFT JOIN residente r ON r.id = v.residente_id
+    LEFT JOIN vivienda h ON h.id = r.vivienda_id
+    WHERE s.ocupada
+      AND NOT EXISTS (SELECT 1 FROM movimiento_vehiculo sal
+                      WHERE sal.placa = m.placa AND sal.tipo = 'salida' AND sal.autorizado
+                        AND (sal.registrado_en, sal.id) > (m.registrado_en, m.id))
+      AND NOT EXISTS (SELECT 1 FROM asignacion a JOIN ciclo c ON c.id = a.ciclo_id
+                      WHERE a.celda_id = s.id AND a.residente_id = r.id
+                        AND a.estado = 'vigente' AND c.estado = 'activo')
+      AND (NOT ${onlyNew} OR NOT EXISTS (SELECT 1 FROM auditoria au
+                      WHERE au.accion = 'alerta_seguridad' AND au.entidad = 'movimiento_vehiculo'
+                        AND au.entidad_id = m.id AND au.detalles->>'tipo' = 'exceso_tiempo'))
+    ORDER BY s.codigo`;
+}
+
+/**
+ * Exceso de tiempo de uso (HU-003): avisa a la administración y al guarda una sola vez por cada entrada
+ * y lo deja en la auditoría. Devuelve cuántos casos nuevos encontró.
+ */
+export async function checkOverstays() {
+  const rows = await findOverstays({ onlyNew: true });
+  for (const x of rows) {
+    const quien = x.full_name ? `${x.full_name} (casa ${x.house})` : 'un residente';
+    const body = `El vehículo ${x.plate} de ${quien} sigue en la celda ${x.spot_code}, pero su asignación ya terminó. ` +
+      'Solicite la salida del vehículo para liberar la celda.';
+    await raise({
+      type: 'exceso_tiempo',
+      title: `vehículo ${x.plate} excedió el tiempo de uso`,
+      body,
+      entity: 'movimiento_vehiculo',
+      entityId: x.mov_id,
+      details: { placa: x.plate, celda: x.spot_code },
+    });
+    await notify({ role: 'guarda', title: `Exceso de tiempo: ${x.plate} en la celda ${x.spot_code}`, body, kind: 'alerta' });
+  }
+  return rows.length;
+}
+
 /** Ejecuta una verificación sin interrumpir la operación principal si algo falla. */
 export function runCheck(promise) {
   return promise.catch((err) => console.error('[alertas]', err.message));

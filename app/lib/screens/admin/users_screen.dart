@@ -119,6 +119,8 @@ class _UsersScreenState extends State<UsersScreen> {
       elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 3),
       child: ListTile(
+        // Al tocar la cuenta se abre su ficha, con el último ingreso (solo la ve la administración)
+        onTap: () => showAccountDetail(context, u),
         leading: CircleAvatar(
           backgroundColor: blocked ? AppColors.redSoft : AppColors.greySoft,
           child: Icon(
@@ -148,6 +150,7 @@ class _UsersScreenState extends State<UsersScreen> {
             : PopupMenuButton<String>(
                 onSelected: (op) => _action(context, op, u),
                 itemBuilder: (_) => [
+                  const PopupMenuItem(value: 'detail', child: Text('Ver ficha de la cuenta')),
                   PopupMenuItem(value: blocked ? 'unblock' : 'block', child: Text(blocked ? 'Desbloquear' : 'Bloquear')),
                   const PopupMenuItem(value: 'reset', child: Text('Restablecer contraseña')),
                   if (role != 'residente') const PopupMenuItem(value: 'role', child: Text('Cambiar rol')),
@@ -163,6 +166,9 @@ class _UsersScreenState extends State<UsersScreen> {
     final id = asInt(u['id']);
     final name = asStr(u['username']);
     switch (op) {
+      case 'detail':
+        await showAccountDetail(context, u);
+        break;
       case 'block':
         if (await confirm(context, 'Bloquear usuario', '¿Bloquear a $name? No podrá iniciar sesión.', danger: true, ok: 'Bloquear')) {
           if (!context.mounted) return;
@@ -322,3 +328,53 @@ class _UsersScreenState extends State<UsersScreen> {
     return saved;
   }
 }
+
+
+/// Ficha de una cuenta: estado, último ingreso, intentos fallidos y fecha de creación.
+/// Solo la ve la administración, porque la pantalla de Usuarios es exclusiva del administrador.
+Future<void> showAccountDetail(BuildContext context, Map<String, dynamic> u) {
+  final blocked = asBool(u['is_blocked']);
+  final active = asBool(u['is_active']);
+  final estado = blocked ? 'Bloqueada' : (active ? 'Activa' : 'Inactiva');
+  final rows = <(String, String)>[
+    ('Nombre', asStr(u['full_name'])),
+    ('Rol', roleLabel(asStr(u['role']))),
+    ('Estado', estado),
+    ('Último ingreso', accountLastLogin(u['last_login_at'])),
+    ('Intentos fallidos', '${asInt(u['failed_attempts'])}'),
+    ('Clave temporal pendiente', asBool(u['must_change_password']) ? 'Sí, debe cambiarla al entrar' : 'No'),
+    ('Cuenta creada', fmtDateTime(u['created_at'])),
+  ];
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text('Cuenta ${asStr(u['username'])}'),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (label, value) in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 170,
+                      child: Text(label, style: TextStyle(color: Theme.of(ctx).hintColor)),
+                    ),
+                    Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600))),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cerrar'))],
+    ),
+  );
+}
+
+/// Último ingreso para la ficha: «hace 15 min», «13/12/2026 a las 21:35» o «Nunca ha ingresado».
+String accountLastLogin(dynamic v, [DateTime? now]) => lastLogin(v, now).replaceFirst('Último ingreso: ', '');

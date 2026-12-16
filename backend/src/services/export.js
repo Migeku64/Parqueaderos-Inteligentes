@@ -39,6 +39,7 @@ export function describeFilters(f = {}) {
   if (f.to) out.push(`Hasta ${formatValue(f.to)}`);
   if (f.spot) out.push(`Celda ${String(f.spot).toUpperCase()}`);
   if (f.resident_id) out.push(`Residente #${f.resident_id}`);
+  if (f.house) out.push(`Casa ${String(f.house).toUpperCase()}`);
   return out.length ? out.join(' · ') : 'Sin filtros';
 }
 

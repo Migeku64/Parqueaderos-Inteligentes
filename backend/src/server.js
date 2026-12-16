@@ -6,6 +6,7 @@ import { notify } from './events.js';
 import { fmtFecha } from './fechas.js';
 import { runScheduledDraws } from './services/drawRunner.js';
 import { runScheduledAuditReport } from './services/auditReport.js';
+import { checkOverstays } from './services/alerts.js';
 
 const server = createServer();
 
@@ -106,3 +107,15 @@ async function shutdown() {
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+
+// Exceso de tiempo de uso (HU-003): vehículos que siguen en una celda cuando su asignación ya terminó
+async function overstays() {
+  try {
+    const n = await checkOverstays();
+    if (n) console.log(`[exceso de tiempo] ${n} vehículo(s) siguen en una celda sin asignación vigente`);
+  } catch (err) {
+    console.error('[exceso de tiempo]', err.message);
+  }
+}
+setTimeout(overstays, 45_000).unref();
+setInterval(overstays, HOUR).unref();

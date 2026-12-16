@@ -4,7 +4,7 @@
 
 | Parte | Cantidad | Cómo se ejecutan |
 |---|---|---|
-| Servidor | 26 | `cd backend` y `npm test` (usa una base PostgreSQL de prueba) |
+| Servidor | 28 | `cd backend` y `npm test` (usa una base PostgreSQL de prueba) |
 | App | 18 | `cd app` y `flutter test` |
 
 Las pruebas del servidor recorren las reglas contra una base real: sorteo e IPA, permisos por rol, entradas y

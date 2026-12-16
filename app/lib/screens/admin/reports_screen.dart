@@ -30,17 +30,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
   DateTime? _from;
   DateTime? _to;
   final _spot = TextEditingController();
+  // Casa del residente (HU-015: historial por residente)
+  final _house = TextEditingController();
   int _version = 0;
 
   Map<String, dynamic> get _query => {
         if (_from != null) 'from': isoDate(_from!),
         if (_to != null) 'to': isoDate(_to!),
         if (_spot.text.trim().isNotEmpty) 'spot': _spot.text.trim().toUpperCase(),
+        if (_house.text.trim().isNotEmpty) 'house': _house.text.trim().toUpperCase(),
       };
 
   @override
   void dispose() {
     _spot.dispose();
+    _house.dispose();
     super.dispose();
   }
 
@@ -200,11 +204,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     onSubmitted: (_) => setState(() => _version++),
                   ),
                 ),
+              if (_type != 'ciclos')
+                SizedBox(
+                  width: narrow ? 120 : 140,
+                  child: TextField(
+                    controller: _house,
+                    decoration: inputDeco('Casa', hint: '150'),
+                    onSubmitted: (_) => setState(() => _version++),
+                  ),
+                ),
               TextButton(
                 onPressed: () => setState(() {
                   _from = null;
                   _to = null;
                   _spot.clear();
+                  _house.clear();
                   _version++;
                 }),
                 child: const Text('Limpiar filtros'),

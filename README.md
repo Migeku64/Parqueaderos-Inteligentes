@@ -128,7 +128,7 @@ y ejecuta las pruebas del backend. Los archivos se descargan en la pestaña **Ac
 - *Ciclos y sorteos*: crear ciclos de 2 a 6 meses con **fecha y hora del sorteo**, sorteo automático, **simular el sorteo**, revisar/ajustar y confirmar, activar y finalizar ciclos.
 - *Control de acceso* y *Movimientos*: igual que el guarda, más el historial completo.
 - *Reportes*: ocupación, cumplimiento de ciclos, historial de asignaciones, entradas y salidas; **exportar a CSV (Excel)**.
-- *Usuarios*: crear cuentas, cambiar roles, bloquear/desbloquear, restablecer contraseñas y ver las cuentas que nunca han ingresado.
+- *Usuarios*: crear cuentas, cambiar roles, bloquear/desbloquear, restablecer contraseñas, ver las cuentas que nunca han ingresado y abrir la ficha de cada cuenta con su último ingreso.
 - *Auditoría y respaldos*: registro de todas las acciones y copias de seguridad automáticas.
 
 **Guarda de seguridad**
@@ -246,7 +246,7 @@ contraseña, ciclo por terminar y falla del respaldo automático.
 ```bash
 cd backend
 # usa una base separada para no borrar sus datos
-DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 26 pruebas de integración
+DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 28 pruebas de integración
 cd ../app
 flutter test   # 18 pruebas
 ```
@@ -276,12 +276,14 @@ app/
 
 ## Novedades
 
+- **Exceso de tiempo de uso:** si un vehículo sigue en una celda cuando su asignación ya terminó, el servidor avisa a la administración y al guarda (en la app y por correo), lo registra en la auditoría y lo muestra en la *Lista de revisión*.
+- **Reportes por casa:** los reportes de ocupación, asignaciones y entradas y salidas se pueden filtrar por la casa del residente.
 - **Contraseñas seguras:** al cambiar la contraseña, el ojo deja verla, una barra indica si es débil, media o segura, y solo se acepta con al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial (lo exige también el servidor).
 - **Claves temporales:** todas las cuentas de una instalación nueva (administradores, guarda y residentes) deben cambiar la contraseña en su primer ingreso, y las credenciales del sistema publicado ya no aparecen en este README.
 - **Restauración probada:** `backend/scripts/restaurar.js` carga un respaldo (el .json o el .zip del correo) en una base de prueba y compara tabla por tabla; una prueba automática verifica que el contenido restaurado es idéntico.
 - **Actualizar con el teclado:** en la app de Windows, **F5** o **Ctrl+R** recargan los datos de la pantalla, como en un navegador; en el celular se desliza hacia abajo.
 - **Tamaño de letra:** el botón **A+** de la barra superior (y del inicio de sesión) deja elegir letra pequeña, mediana, grande o muy grande para toda la app; se recuerda en el dispositivo.
-- **Lista de revisión:** desde el Inicio, el administrador ve en un solo paso si todo está listo (servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo), con un botón «Arreglar» para cada punto pendiente.
+- **Lista de revisión:** desde el Inicio, el administrador ve en un solo paso si todo está listo (servidor, celdas, residentes, ciclo, sorteo, guardas, tiempo excedido, deudas, respaldo y correo), con un botón «Arreglar» para cada punto pendiente.
 - **Aviso de privacidad (Ley 1581 de 2012):** la primera vez que cada usuario (administrador, guarda o residente) inicia sesión debe aceptarlo para continuar; la fecha de aceptación queda guardada como prueba y en la auditoría. También se puede leer desde el inicio de sesión y desde *Ayuda*.
 - **Accesibilidad:** ningún estado depende solo del color: cada uno tiene su ícono y su nombre (útil para personas daltónicas), además del modo claro u oscuro.
 - **Hora de Colombia:** «hoy», la gráfica de los últimos 7 días, los filtros por fecha y los recordatorios se calculan con la hora de Colombia, aunque la base de datos trabaje en UTC.
@@ -290,7 +292,7 @@ app/
 - **Tipo de residente en los reportes:** «Mi parqueadero» y el reporte de asignaciones muestran si es propietario o arrendatario.
 - **Hora del sorteo configurable:** cada ciclo tiene fecha **y hora** de sorteo (antes siempre a las 8:00 a. m.). Si se cambian, los residentes reciben el aviso «Sorteo reprogramado».
 - **Propietario o arrendatario:** cada residente se marca como uno u otro, con filtros en *Residentes*.
-- **Ingreso anterior:** en el menú del perfil cada usuario ve su **ingreso anterior** (solo él lo ve); en *Usuarios* el filtro «Nunca han ingresado» muestra las cuentas sin uso, y los inicios de sesión quedan en *Auditoría*.
+- **Ingreso anterior:** en el menú del perfil cada usuario ve su **ingreso anterior** (solo él lo ve); en *Usuarios* la **ficha de cada cuenta** (tocándola) muestra su **último ingreso**, que solo ve la administración, el filtro «Nunca han ingresado» muestra las cuentas sin uso, y los inicios de sesión quedan en *Auditoría*.
 - **Notificaciones:** deslizar a la izquierda las marca como leídas y a la derecha las borra.
 - **Respaldo automático por fecha:** se hace cuando pasan 24 horas desde el último (el plan gratuito de Render apaga el servidor sin uso); si el correo falla, la app muestra el motivo.
 - **Control de acceso:** sugerencias de placas (con flechas ↑ ↓), destello verde o rojo, sonido de confirmación o rechazo y contador de «Vehículos dentro ahora».

@@ -790,7 +790,7 @@ test('lista de revisión: puntos listos, por revisar y que faltan', async () => 
   assert.equal(res.status, 200);
   const items = res.data.items;
   const ids = items.map((i) => i.id);
-  for (const id of ['servidor', 'celdas', 'residentes', 'ciclo', 'sorteo', 'guardas', 'deudas', 'respaldo', 'correo']) {
+  for (const id of ['servidor', 'celdas', 'residentes', 'ciclo', 'sorteo', 'guardas', 'exceso', 'deudas', 'respaldo', 'correo']) {
     assert.ok(ids.includes(id), `falta el punto ${id}`);
   }
   for (const i of items) assert.ok(['ok', 'revisar', 'falta'].includes(i.status), `${i.id}: ${i.status}`);
@@ -842,5 +842,48 @@ test('restaurar un respaldo en otra base deja los mismos datos', async () => {
     await dest.end();
     await admin.unsafe(`DROP DATABASE IF EXISTS "${nombre}"`);
     await admin.end();
+  }
+});
+
+test('reportes: filtro por casa', async () => {
+  const todas = await api('GET', '/reports/asignaciones');
+  assert.equal(todas.status, 200);
+  const una = todas.data.rows ? todas.data.rows[0] : todas.data[0];
+  assert.ok(una, 'hay asignaciones para probar');
+  const casa = String(una.house);
+  const r = await api('GET', `/reports/asignaciones?house=${encodeURIComponent(casa)}`);
+  assert.equal(r.status, 200);
+  const filas = r.data.rows ?? r.data;
+  assert.ok(filas.length >= 1);
+  assert.ok(filas.every((x) => String(x.house) === casa));
+  const mov = await api('GET', `/reports/movimientos?house=${encodeURIComponent(casa)}`);
+  assert.equal(mov.status, 200);
+});
+
+test('alerta de exceso de tiempo: vehículo dentro sin asignación vigente', async () => {
+  const { checkOverstays } = await import('../src/services/alerts.js');
+  await checkOverstays(); // avisa los casos que ya existían en los datos de prueba
+  // Un residente con asignación vigente entra al parqueadero
+  const [a] = await sql`
+    SELECT pa.id, pa.celda_id, v.placa FROM asignacion pa
+    JOIN ciclo c ON c.id = pa.ciclo_id JOIN vehiculo v ON v.residente_id = pa.residente_id AND v.activo
+    JOIN celda s ON s.id = pa.celda_id
+    WHERE pa.estado = 'vigente' AND c.estado = 'activo' AND NOT s.ocupada
+      AND NOT EXISTS (SELECT 1 FROM movimiento_vehiculo m WHERE m.placa = v.placa)
+    LIMIT 1`;
+  assert.ok(a, 'hay una asignación libre para probar');
+  const e = await api('POST', '/movements', { plate: a.plate, type: 'entrada' }, 'guarda');
+  assert.equal(e.status, 201);
+  assert.equal(await checkOverstays(), 0, 'con la asignación vigente no hay exceso');
+  // La asignación termina, pero el carro sigue adentro
+  await sql`UPDATE asignacion SET estado = 'finalizada' WHERE id = ${a.id}`;
+  try {
+    assert.ok((await checkOverstays()) >= 1, 'detecta el exceso');
+    const [n] = await sql`SELECT count(*)::int AS n FROM notificacion WHERE titulo LIKE ${'%' + a.plate + '%'}`;
+    assert.ok(n.n >= 2, 'avisa a la administración y al guarda');
+    assert.equal(await checkOverstays(), 0, 'no repite la misma alerta');
+  } finally {
+    await sql`UPDATE asignacion SET estado = 'vigente' WHERE id = ${a.id}`;
+    await api('POST', '/movements', { plate: a.plate, type: 'salida' }, 'guarda');
   }
 });
