@@ -2,7 +2,7 @@
 import { sql } from '../db.js';
 import { HttpError, required } from '../http.js';
 import { config } from '../config.js';
-import { ANY, signToken, verifyPassword, hashPassword, validatePassword } from '../auth.js';
+import { ANY, signToken, verifyPassword, hashPassword, validateStrongPassword } from '../auth.js';
 import { audit, notify } from '../events.js';
 import { checkNightAdminLogin, runCheck } from '../services/alerts.js';
 
@@ -78,7 +78,7 @@ export default function authRoutes(r) {
 
   r.post('/auth/change-password', ANY, async (ctx) => {
     required(ctx.body, ['current_password', 'new_password']);
-    validatePassword(ctx.body.new_password);
+    validateStrongPassword(ctx.body.new_password);
     const [u] = await sql`SELECT hash_contrasena FROM cuenta_usuario WHERE id = ${ctx.user.id}`;
     if (!(await verifyPassword(ctx.body.current_password, u.password_hash))) {
       throw new HttpError(400, 'La contraseña actual no es correcta');

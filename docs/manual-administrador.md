@@ -16,3 +16,4 @@
 8. **Auditoría y respaldos:** acciones registradas, informe semanal, «Respaldar ahora» y descarga de copias.
 9. El botón **A+** de la barra superior cambia el tamaño de la letra de toda la app: pequeña, mediana, grande o muy grande.
 10. En el computador, **F5** o **Ctrl+R** actualizan los datos de la pantalla; en el celular, deslice hacia abajo.
+11. Para cambiar la contraseña: menú del perfil → **Cambiar contraseña**. El ojo deja ver lo escrito y la barra indica si es débil, media o segura; debe tener 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.

@@ -248,7 +248,7 @@ cd backend
 # usa una base separada para no borrar sus datos
 DATABASE_URL=postgres://postgres:CLAVE@localhost:5432/parqueadero_test npm test     # 26 pruebas de integración
 cd ../app
-flutter test   # 16 pruebas
+flutter test   # 18 pruebas
 ```
 En Windows (PowerShell): `$env:DATABASE_URL="postgres://..."; npm test`.
 
@@ -276,6 +276,7 @@ app/
 
 ## Novedades
 
+- **Contraseñas seguras:** al cambiar la contraseña, el ojo deja verla, una barra indica si es débil, media o segura, y solo se acepta con al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial (lo exige también el servidor).
 - **Claves temporales:** todas las cuentas de una instalación nueva (administradores, guarda y residentes) deben cambiar la contraseña en su primer ingreso, y las credenciales del sistema publicado ya no aparecen en este README.
 - **Restauración probada:** `backend/scripts/restaurar.js` carga un respaldo (el .json o el .zip del correo) en una base de prueba y compara tabla por tabla; una prueba automática verifica que el contenido restaurado es idéntico.
 - **Actualizar con el teclado:** en la app de Windows, **F5** o **Ctrl+R** recargan los datos de la pantalla, como en un navegador; en el celular se desliza hacia abajo.

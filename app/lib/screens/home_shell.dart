@@ -6,6 +6,7 @@ import '../core/navigation.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/password.dart';
 import 'admin/audit_screen.dart';
 import 'admin/cycles_screen.dart';
 import 'admin/dashboard_screen.dart';
@@ -446,12 +447,20 @@ Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false
   final repeat = TextEditingController();
   String? error;
   bool busy = false;
+  // Ojo para ver u ocultar cada contraseña
+  bool show1 = false, show2 = false, show3 = false;
+  Widget eye(bool shown, VoidCallback toggle) => IconButton(
+        tooltip: shown ? 'Ocultar contraseña' : 'Ver contraseña',
+        icon: Icon(shown ? Icons.visibility_off : Icons.visibility),
+        onPressed: toggle,
+      );
   await showDialog<void>(
     context: context,
     barrierDismissible: !forced,
     builder: (ctx) {
       return StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
+          scrollable: true,
           title: Text(forced ? 'Cambie su contraseña temporal' : 'Cambiar contraseña'),
           content: SizedBox(
             width: 360,
@@ -463,14 +472,27 @@ Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false
                     padding: EdgeInsets.only(bottom: 12),
                     child: Text('Por seguridad, defina una contraseña personal antes de continuar.'),
                   ),
-                TextField(controller: current, obscureText: true, decoration: inputDeco('Contraseña actual')),
+                TextField(
+                    controller: current,
+                    obscureText: !show1,
+                    decoration: inputDeco('Contraseña actual')
+                        .copyWith(suffixIcon: eye(show1, () => setState(() => show1 = !show1)))),
                 const SizedBox(height: 10),
                 TextField(
                     controller: next,
-                    obscureText: true,
-                    decoration: inputDeco('Nueva contraseña', helper: 'Mínimo 6 caracteres')),
+                    obscureText: !show2,
+                    onChanged: (_) => setState(() {}),
+                    decoration: inputDeco('Nueva contraseña')
+                        .copyWith(suffixIcon: eye(show2, () => setState(() => show2 = !show2)))),
+                const SizedBox(height: 8),
+                // Débil, media o segura, con los requisitos que faltan
+                PasswordStrengthMeter(password: next.text),
                 const SizedBox(height: 10),
-                TextField(controller: repeat, obscureText: true, decoration: inputDeco('Repetir nueva contraseña')),
+                TextField(
+                    controller: repeat,
+                    obscureText: !show3,
+                    decoration: inputDeco('Repetir nueva contraseña')
+                        .copyWith(suffixIcon: eye(show3, () => setState(() => show3 = !show3)))),
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
@@ -489,8 +511,8 @@ Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false
               onPressed: busy
                   ? null
                   : () async {
-                      if (next.text.length < 6) {
-                        setState(() => error = 'La nueva contraseña debe tener al menos 6 caracteres');
+                      if (!isStrongPassword(next.text)) {
+                        setState(() => error = 'La nueva contraseña todavía no es segura: cumpla todos los requisitos');
                         return;
                       }
                       if (next.text != repeat.text) {

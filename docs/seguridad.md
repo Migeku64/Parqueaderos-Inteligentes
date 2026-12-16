@@ -1,6 +1,8 @@
 # Seguridad
 
-- **Contraseñas:** se guardan cifradas con scrypt; nadie puede verlas, ni la administración.
+- **Contraseñas:** se guardan cifradas con scrypt; nadie puede verlas, ni la administración. La que cada usuario elige
+  debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial; la app muestra si
+  es débil, media o segura y el servidor rechaza las que no cumplen.
 - **Sesión:** token JWT con el rol, válido 12 horas, firmado con `JWT_SECRET`, que se define en el servidor y
   nunca va en el código.
 - **Roles:** cada ruta de la API exige el rol permitido (`requireRole`); la app muestra solo las secciones del rol.

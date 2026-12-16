@@ -27,6 +27,24 @@ export function validatePassword(pw) {
   }
 }
 
+/** Requisitos de una contraseña personal: 8 caracteres, mayúscula, minúscula, número y carácter especial. */
+export function passwordIssues(pw) {
+  const s = typeof pw === 'string' ? pw : '';
+  const faltan = [];
+  if (s.length < 8) faltan.push('al menos 8 caracteres');
+  if (!/\p{Lu}/u.test(s)) faltan.push('una mayúscula');
+  if (!/\p{Ll}/u.test(s)) faltan.push('una minúscula');
+  if (!/\p{N}/u.test(s)) faltan.push('un número');
+  if (!/[^\p{L}\p{N}\s]/u.test(s)) faltan.push('un carácter especial');
+  return faltan;
+}
+
+/** La contraseña que cada usuario elige al cambiarla debe ser segura (las temporales solo piden 6 caracteres). */
+export function validateStrongPassword(pw) {
+  const faltan = passwordIssues(pw);
+  if (faltan.length) throw new HttpError(400, `La nueva contraseña debe tener ${faltan.join(', ')}`);
+}
+
 export function randomPassword() {
   // 10 caracteres legibles (sin 0/O/1/l)
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';

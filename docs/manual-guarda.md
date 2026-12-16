@@ -11,3 +11,4 @@
 6. En **Mapa** y **Movimientos** puede revisar las celdas y el historial.
 7. El botón **A+** de la barra superior cambia el tamaño de la letra de toda la app: pequeña, mediana, grande o muy grande.
 8. En el computador, **F5** o **Ctrl+R** actualizan los datos de la pantalla; en el celular, deslice hacia abajo.
+9. Para cambiar la contraseña: menú del perfil → **Cambiar contraseña**. El ojo deja ver lo escrito y la barra indica si es débil, media o segura; debe tener 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.

@@ -706,10 +706,15 @@ test('WebSocket en tiempo real recibe eventos', { skip: typeof WebSocket === 'un
   assert.ok(events.includes('spots'));
 });
 
-test('cambio de contraseña', async () => {
-  const r = await api('POST', '/auth/change-password', { current_password: 'residente123', new_password: 'nueva123' }, 'res');
+test('cambio de contraseña: debe ser segura', async () => {
+  // Sin mayúscula ni carácter especial: se rechaza y dice qué falta
+  const debil = await api('POST', '/auth/change-password', { current_password: 'residente123', new_password: 'nueva1234' }, 'res');
+  assert.equal(debil.status, 400);
+  assert.match(debil.data.error, /mayúscula/);
+  assert.match(debil.data.error, /carácter especial/);
+  const r = await api('POST', '/auth/change-password', { current_password: 'residente123', new_password: 'Nueva#2026' }, 'res');
   assert.equal(r.status, 200);
-  const login = await api('POST', '/auth/login', { username: 'casa150', password: 'nueva123' }, null);
+  const login = await api('POST', '/auth/login', { username: 'casa150', password: 'Nueva#2026' }, null);
   assert.equal(login.status, 200);
 });
 

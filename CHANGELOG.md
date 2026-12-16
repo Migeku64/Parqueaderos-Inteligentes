@@ -2,6 +2,7 @@
 
 ## Diciembre de 2026
 
+- Contraseña segura al cambiarla: ver u ocultar, medidor débil/media/segura y requisitos (8 caracteres, mayúscula, minúscula, número y carácter especial).
 - Claves iniciales temporales para todas las cuentas de una instalación nueva; credenciales fuera del README.
 - Restauración de respaldos: script `restaurar.js` y prueba automática de restauración completa.
 - F5 o Ctrl+R recargan los datos de la pantalla en la app de Windows.
