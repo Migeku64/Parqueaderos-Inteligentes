@@ -278,7 +278,7 @@ app/
 
 - **Claves temporales:** todas las cuentas de una instalación nueva (administradores, guarda y residentes) deben cambiar la contraseña en su primer ingreso, y las credenciales del sistema publicado ya no aparecen en este README.
 - **Restauración probada:** `backend/scripts/restaurar.js` carga un respaldo (el .json o el .zip del correo) en una base de prueba y compara tabla por tabla; una prueba automática verifica que el contenido restaurado es idéntico.
-- **Actualizar con el teclado:** en la app de Windows (y en la web), **F5** o **Ctrl+R** recargan los datos de la pantalla, como en un navegador; en el celular se desliza hacia abajo.
+- **Actualizar con el teclado:** en la app de Windows, **F5** o **Ctrl+R** recargan los datos de la pantalla, como en un navegador; en el celular se desliza hacia abajo.
 - **Tamaño de letra:** el botón **A+** de la barra superior (y del inicio de sesión) deja elegir letra pequeña, mediana, grande o muy grande para toda la app; se recuerda en el dispositivo.
 - **Lista de revisión:** desde el Inicio, el administrador ve en un solo paso si todo está listo (servidor, celdas, residentes, ciclo, sorteo, guardas, deudas, respaldo y correo), con un botón «Arreglar» para cada punto pendiente.
 - **Aviso de privacidad (Ley 1581 de 2012):** la primera vez que cada usuario (administrador, guarda o residente) inicia sesión debe aceptarlo para continuar; la fecha de aceptación queda guardada como prueba y en la auditoría. También se puede leer desde el inicio de sesión y desde *Ayuda*.
