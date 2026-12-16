@@ -31,3 +31,24 @@ Probar con `npm run correo:prueba -- correo@ejemplo.com`.
 - Windows: `INSTALAR_WINDOWS.bat` dentro de `app/`.
 - Android: `flutter build apk --release`.
 - iOS: en un Mac con Xcode (ver README).
+
+## Restaurar un respaldo (prueba)
+
+Se hace en una **rama de prueba de Neon**, nunca en la base de producción:
+
+1. En Neon: *Branches* → *Create branch* (por ejemplo `prueba-restauracion`) y copiar su cadena de conexión.
+2. Descargar un respaldo: el .zip que llega al correo o el JSON desde *Auditoría y respaldos*.
+3. En PowerShell, dentro de `backend/`:
+   ```powershell
+   $env:RESTORE_DATABASE_URL = "<cadena de la rama de prueba>"
+   node scripts/restaurar.js "C:\ruta\respaldo.zip"              # solo muestra qué haría
+   node scripts/restaurar.js "C:\ruta\respaldo.zip" --confirmar  # restaura y compara tabla por tabla
+   ```
+4. Al final debe decir «RESTAURACIÓN CORRECTA». Después se puede borrar la rama.
+
+El script se niega a restaurar en la misma base de `backend/.env` y hace todo en una transacción.
+
+## Antes de publicar
+
+- Definir `JWT_SECRET` en Render (con *Blueprint* se genera sola).
+- Cambiar las claves iniciales de todas las cuentas; el sistema obliga a hacerlo en el primer ingreso.

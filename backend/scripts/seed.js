@@ -1,7 +1,9 @@
 // Datos de demostración: 300 casas (1 a 300) con un residente cada una, 50 celdas, usuarios y 3 ciclos.
-//   Administradores: mpinilla, acardona, jmontoya y admin   (clave: admin123)
-//   Guarda:          guarda                                 (clave: guarda123)
-//   Residentes:      casa + número de casa, ej. casa150     (clave: residente123)
+// Solo se cargan en una base vacía. Las claves iniciales son temporales: cada cuenta debe cambiarla
+// al primer ingreso, así que no sirven en un sistema ya en uso.
+//   Administradores: mpinilla, acardona, jmontoya y admin   (clave inicial: admin123)
+//   Guarda:          guarda                                 (clave inicial: guarda123)
+//   Residentes:      casa + número de casa, ej. casa150     (clave inicial: residente123)
 import { sql } from '../src/db.js';
 import { hashPassword } from '../src/auth.js';
 import { confirmDraw } from '../src/services/draw.js';
@@ -71,8 +73,8 @@ async function main() {
                  VALUES (${r.id}, ${plate}, ${type}, ${brand}, ${model}, ${color})`;
       }
       const username = 'casa' + number;
-      await tx`INSERT INTO cuenta_usuario (usuario, nombre_completo, hash_contrasena, rol, residente_id)
-               VALUES (${username}, ${name}, ${residentPw}, 'residente', ${r.id})`;
+      await tx`INSERT INTO cuenta_usuario (usuario, nombre_completo, hash_contrasena, rol, residente_id, debe_cambiar_contrasena)
+               VALUES (${username}, ${name}, ${residentPw}, 'residente', ${r.id}, TRUE)`;
     }
 
     // Un residente por cada una de las demás casas (1 a 300): hay mucha más demanda que celdas
@@ -97,8 +99,8 @@ async function main() {
         await tx`INSERT INTO vehiculo (residente_id, placa, tipo, marca, modelo, color)
                  VALUES (${r.id}, ${plate}, ${type}, ${v.brand}, ${v.model}, ${v.color})`;
       }
-      await tx`INSERT INTO cuenta_usuario (usuario, nombre_completo, hash_contrasena, rol, residente_id)
-               VALUES (${'casa' + number}, ${name}, ${residentPw}, 'residente', ${r.id})`;
+      await tx`INSERT INTO cuenta_usuario (usuario, nombre_completo, hash_contrasena, rol, residente_id, debe_cambiar_contrasena)
+               VALUES (${'casa' + number}, ${name}, ${residentPw}, 'residente', ${r.id}, TRUE)`;
       i++;
     }
 
@@ -107,12 +109,12 @@ async function main() {
                SELECT 1 FROM residente r WHERE r.vivienda_id = h.id AND r.tipo_residente = 'arrendatario')`;
 
     const adminPw = await hashPassword('admin123');
-    await tx`INSERT INTO cuenta_usuario (usuario, nombre_completo, hash_contrasena, rol)
-             VALUES ('mpinilla', 'Miguel Ángel Pinilla Báez', ${adminPw}, 'admin'),
-                    ('acardona', 'Ariadna Cardona Martínez', ${adminPw}, 'admin'),
-                    ('jmontoya', 'Julián Mauricio Montoya Rodríguez', ${adminPw}, 'admin'),
-                    ('admin', 'Administración Nueva Castilla', ${adminPw}, 'admin'),
-                    ('guarda', 'Guarda de seguridad', ${await hashPassword('guarda123')}, 'guarda')`;
+    await tx`INSERT INTO cuenta_usuario (usuario, nombre_completo, hash_contrasena, rol, debe_cambiar_contrasena)
+             VALUES ('mpinilla', 'Miguel Ángel Pinilla Báez', ${adminPw}, 'admin', TRUE),
+                    ('acardona', 'Ariadna Cardona Martínez', ${adminPw}, 'admin', TRUE),
+                    ('jmontoya', 'Julián Mauricio Montoya Rodríguez', ${adminPw}, 'admin', TRUE),
+                    ('admin', 'Administración Nueva Castilla', ${adminPw}, 'admin', TRUE),
+                    ('guarda', 'Guarda de seguridad', ${await hashPassword('guarda123')}, 'guarda', TRUE)`;
 
     // Ciclo anterior (cerrado) y ciclo actual (activo), de 4 meses cada uno
     const prevStart = addMonths(now, -6);

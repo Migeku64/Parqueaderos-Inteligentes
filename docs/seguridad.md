@@ -1,10 +1,14 @@
 # Seguridad
 
 - **Contraseñas:** se guardan cifradas con scrypt; nadie puede verlas, ni la administración.
-- **Sesión:** token JWT con el rol, válido 12 horas.
+- **Sesión:** token JWT con el rol, válido 12 horas, firmado con `JWT_SECRET`, que se define en el servidor y
+  nunca va en el código.
 - **Roles:** cada ruta de la API exige el rol permitido (`requireRole`); la app muestra solo las secciones del rol.
 - **Bloqueo:** la cuenta se bloquea a los 5 intentos fallidos; la administración la desbloquea.
-- **Clave temporal:** al restablecer una contraseña, el usuario debe cambiarla al entrar.
+- **Clave temporal:** al restablecer una contraseña, el usuario debe cambiarla al entrar; lo mismo con las claves
+  iniciales de una instalación nueva (administradores, guarda y residentes).
+- **Credenciales fuera del repositorio:** las del sistema publicado no se escriben en el README ni en el código.
+- **Respaldos restaurables:** `scripts/restaurar.js` los carga en una base de prueba y verifica tabla por tabla.
 - **Alertas automáticas a la administración:**
   - la misma placa rechazada 3 veces en 30 minutos;
   - un usuario que elimina 5 registros en 10 minutos;
