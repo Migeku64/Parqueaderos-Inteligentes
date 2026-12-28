@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show HitTestResult;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -23,6 +24,75 @@ bool refreshKeyHandler(KeyEvent e) {
     return true;
   }
   return false;
+}
+
+/// Flechas arriba y abajo (y Re Pág / Av Pág) desplazan la lista o la pantalla que se está viendo,
+/// como la barra de desplazamiento. No interfiere al escribir en un campo de texto.
+/// Se registra una sola vez en main.dart.
+bool scrollKeyHandler(KeyEvent e) {
+  if (e is! KeyDownEvent && e is! KeyRepeatEvent) return false;
+  final kb = HardwareKeyboard.instance;
+  if (kb.isControlPressed || kb.isAltPressed || kb.isMetaPressed || kb.isShiftPressed) return false;
+  final key = e.logicalKey;
+  final down = key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.pageDown;
+  final up = key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.pageUp;
+  if (!down && !up) return false;
+  final page = key == LogicalKeyboardKey.pageDown || key == LogicalKeyboardKey.pageUp;
+  final sign = down ? 1.0 : -1.0;
+  // Escribiendo en un campo de texto, las flechas mueven el cursor
+  final focused = FocusManager.instance.primaryFocus?.context;
+  if (focused != null && focused.findAncestorStateOfType<EditableTextState>() != null) return false;
+
+  final target = _visibleScrollable();
+  if (target == null) return false;
+  final pos = target.position;
+  final step = page ? pos.viewportDimension * 0.85 : 80.0;
+  final to = (pos.pixels + sign * step).clamp(pos.minScrollExtent, pos.maxScrollExtent).toDouble();
+  if (to != pos.pixels) {
+    pos.animateTo(to, duration: const Duration(milliseconds: 120), curve: Curves.easeOut);
+  }
+  return true;
+}
+
+/// La lista vertical más grande que se ve en pantalla (no una tapada por otra ventana o un diálogo).
+ScrollableState? _visibleScrollable() {
+  final root = WidgetsBinding.instance.rootElement;
+  if (root == null) return null;
+  ScrollableState? best;
+  var bestArea = 0.0;
+  void visit(Element el) {
+    if (el is StatefulElement && el.state is ScrollableState) {
+      final s = el.state as ScrollableState;
+      final pos = s.position;
+      final box = el.findRenderObject();
+      if (pos.hasContentDimensions &&
+          pos.axis == Axis.vertical &&
+          pos.maxScrollExtent > pos.minScrollExtent &&
+          box is RenderBox &&
+          box.attached &&
+          box.hasSize) {
+        final area = box.size.width * box.size.height;
+        if (area > bestArea && _isOnTop(box)) {
+          best = s;
+          bestArea = area;
+        }
+      }
+    }
+    el.visitChildren(visit);
+  }
+
+  root.visitChildren(visit);
+  return best;
+}
+
+/// Si el centro de la lista se puede tocar, es la que está a la vista.
+bool _isOnTop(RenderBox box) {
+  final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+  if (view == null) return false;
+  final center = box.localToGlobal(box.size.center(Offset.zero));
+  final result = HitTestResult();
+  WidgetsBinding.instance.hitTestInView(result, center, view.viewId);
+  return result.path.any((entry) => identical(entry.target, box));
 }
 
 /// Carga datos de la API y muestra cargando / error / contenido.

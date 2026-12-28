@@ -16,6 +16,8 @@ Future<void> main() async {
   await fontController.load();
   // F5 o Ctrl+R recargan los datos de la pantalla (útil en la app de Windows)
   HardwareKeyboard.instance.addHandler(refreshKeyHandler);
+  // Flechas arriba y abajo (y Re Pág / Av Pág) desplazan la pantalla, como la barra
+  HardwareKeyboard.instance.addHandler(scrollKeyHandler);
   runApp(const ParqueaderoApp());
 }
 

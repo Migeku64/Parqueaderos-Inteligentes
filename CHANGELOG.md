@@ -2,6 +2,7 @@
 
 ## Diciembre de 2026
 
+- Flechas arriba y abajo (y Re Pág / Av Pág) desplazan la pantalla en la app de Windows.
 - Mi parqueadero: tarjeta con la fecha en que vence la celda asignada y los días que le quedan.
 - Salidas: se libera la celda donde entró el vehículo, aunque al residente ya le hayan cambiado la celda en el ciclo actual.
 - Usuarios: la ficha de cada cuenta (al tocarla) muestra el último ingreso, solo para la administración.

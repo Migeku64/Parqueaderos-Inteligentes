@@ -11,5 +11,5 @@
 6. **Notificaciones:** en la campana; deslice a la izquierda para marcarlas como leídas y a la derecha para borrarlas.
 7. En el menú del perfil verá su ingreso anterior: si no lo reconoce, cambie la contraseña y avise a la administración.
 8. El botón **A+** de la barra superior cambia el tamaño de la letra de toda la app: pequeña, mediana, grande o muy grande.
-9. En el computador, **F5** o **Ctrl+R** actualizan los datos de la pantalla; en el celular, deslice hacia abajo.
+9. En el computador, **F5** o **Ctrl+R** actualizan los datos de la pantalla y las flechas arriba y abajo la desplazan; en el celular, deslice hacia abajo.
 10. Para cambiar la contraseña: menú del perfil → **Cambiar contraseña**. El ojo deja ver lo escrito y la barra indica si es débil, media o segura; debe tener 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.
