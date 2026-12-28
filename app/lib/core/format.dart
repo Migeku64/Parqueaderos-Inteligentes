@@ -58,6 +58,25 @@ String? countdown(dynamic v, [DateTime? now]) {
   return 'Faltan $days días';
 }
 
+/// Días que faltan para una fecha (0 si es hoy); null si ya pasó o no es válida.
+int? daysUntil(dynamic v, [DateTime? now]) {
+  final d = parseDate(v);
+  if (d == null) return null;
+  final n = now ?? DateTime.now();
+  final hours = DateTime(d.year, d.month, d.day).difference(DateTime(n.year, n.month, n.day)).inHours;
+  final days = (hours / 24).round();
+  return days < 0 ? null : days;
+}
+
+/// Tiempo que le queda a una asignación: «Vence hoy», «Le queda 1 día», «Le quedan 106 días».
+String? daysLeft(dynamic v, [DateTime? now]) {
+  final days = daysUntil(v, now);
+  if (days == null) return null;
+  if (days == 0) return 'Vence hoy';
+  if (days == 1) return 'Le queda 1 día';
+  return 'Le quedan $days días';
+}
+
 String two(int n) => n.toString().padLeft(2, '0');
 
 /// Hora del sorteo: '08:00' o '14:30:00' -> '8:00 a. m.' / '2:30 p. m.'; null o vacío -> '8:00 a. m.'

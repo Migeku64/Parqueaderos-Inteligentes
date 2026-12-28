@@ -860,7 +860,7 @@ test('reportes: filtro por casa', async () => {
   assert.equal(mov.status, 200);
 });
 
-test('alerta de exceso de tiempo: vehículo dentro sin asignación vigente', async () => {
+test('alerta de exceso de tiempo: vehículo dentro sin asignación vigente y salida en la celda correcta', async () => {
   const { checkOverstays } = await import('../src/services/alerts.js');
   await checkOverstays(); // avisa los casos que ya existían en los datos de prueba
   // Un residente con asignación vigente entra al parqueadero
@@ -885,5 +885,29 @@ test('alerta de exceso de tiempo: vehículo dentro sin asignación vigente', asy
   } finally {
     await sql`UPDATE asignacion SET estado = 'vigente' WHERE id = ${a.id}`;
     await api('POST', '/movements', { plate: a.plate, type: 'salida' }, 'guarda');
+  }
+
+  // Al registrar la salida se libera la celda donde entró, aunque al residente ya le hayan cambiado la celda
+  const libres = await sql`
+    SELECT pa.id, pa.celda_id, v.placa FROM asignacion pa
+    JOIN ciclo c ON c.id = pa.ciclo_id JOIN vehiculo v ON v.residente_id = pa.residente_id AND v.activo
+    JOIN celda s ON s.id = pa.celda_id
+    WHERE pa.estado = 'vigente' AND c.estado = 'activo' AND NOT s.ocupada
+      AND NOT EXISTS (SELECT 1 FROM movimiento_vehiculo m WHERE m.placa = v.placa)
+    ORDER BY pa.id LIMIT 2`;
+  assert.equal(libres.length, 2, 'hay dos asignaciones libres para probar');
+  const [c, d] = libres;
+  assert.equal((await api('POST', '/movements', { plate: c.plate, type: 'entrada' }, 'guarda')).status, 201);
+  // Con el carro adentro, al residente le cambian la celda por otra
+  await sql`UPDATE asignacion SET estado = 'cancelada' WHERE id = ${d.id}`;
+  await sql`UPDATE asignacion SET celda_id = ${d.parking_spot_id} WHERE id = ${c.id}`;
+  try {
+    assert.equal((await api('POST', '/movements', { plate: c.plate, type: 'salida' }, 'guarda')).status, 201);
+    const [x] = await sql`SELECT ocupada FROM celda WHERE id = ${c.parking_spot_id}`;
+    assert.equal(x.is_occupied, false, 'la celda donde estaba el carro queda libre');
+  } finally {
+    await sql`UPDATE asignacion SET celda_id = ${c.parking_spot_id} WHERE id = ${c.id}`;
+    await sql`UPDATE asignacion SET estado = 'vigente' WHERE id = ${d.id}`;
+    await sql`UPDATE celda SET ocupada = FALSE WHERE id IN (${c.parking_spot_id}, ${d.parking_spot_id})`;
   }
 });

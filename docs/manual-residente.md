@@ -3,7 +3,8 @@
 1. Inicie sesión con `casa` + número de su casa y su contraseña. La primera vez acepte el aviso de privacidad y,
    si tiene clave temporal, cámbiela.
 2. **Mi parqueadero:** estado, casa, si es propietario o arrendatario, turno (activo, próximo o inactivo), celda,
-   vehículo y próximo sorteo con su fecha, hora y días que faltan.
+   vehículo y próximo sorteo con su fecha, hora y días que faltan. Si tiene celda asignada, una tarjeta muestra
+   hasta cuándo la tiene y cuántos días le quedan («Le quedan 106 días»); en la última semana se ve en ámbar.
 3. **Sorteos:** turno actual, próximo sorteo, celda en uso, su IPA explicado y su historial.
 4. **Disponibilidad:** el mapa de celdas sin datos de otros residentes.
 5. **Ayuda:** preguntas frecuentes, aviso de privacidad y contacto.

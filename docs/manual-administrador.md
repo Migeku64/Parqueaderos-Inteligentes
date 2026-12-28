@@ -18,4 +18,4 @@
 9. El botón **A+** de la barra superior cambia el tamaño de la letra de toda la app: pequeña, mediana, grande o muy grande.
 10. En el computador, **F5** o **Ctrl+R** actualizan los datos de la pantalla; en el celular, deslice hacia abajo.
 11. Para cambiar la contraseña: menú del perfil → **Cambiar contraseña**. El ojo deja ver lo escrito y la barra indica si es débil, media o segura; debe tener 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.
-12. **Reportes** se pueden filtrar por fechas, celda y casa. Si un vehículo sigue en una celda cuando su asignación ya terminó, llega una alerta de **exceso de tiempo** (también al guarda) y aparece en la Lista de revisión.
+12. **Reportes** se pueden filtrar por fechas, celda y casa. Si un vehículo sigue en una celda cuando su asignación ya terminó, llega una alerta de **exceso de tiempo** (también al guarda) y aparece en la Lista de revisión. Para resolverla, registre la **salida** de esa placa en **Control de acceso**: se libera la celda donde estaba el carro y la lista vuelve a quedar en verde.

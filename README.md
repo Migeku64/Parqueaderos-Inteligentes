@@ -136,7 +136,7 @@ y ejecuta las pruebas del backend. Los archivos se descargan en la pestaña **Ac
   le indica el número de celda y, si no está autorizado, registra el intento y alerta a la administración.
 
 **Residente**
-- *Mi parqueadero*: estado, casa, propietario o arrendatario, vehículo, turno (ACTIVO / PRÓXIMO / INACTIVO), celda y próximo sorteo.
+- *Mi parqueadero*: estado, casa, propietario o arrendatario, vehículo, turno (ACTIVO / PRÓXIMO / INACTIVO), celda, próximo sorteo y cuántos días le quedan a su celda asignada.
 - *Sorteos*: turno actual, fecha del próximo sorteo, lote en uso, **su IPA y posición estimada**, historial.
 - *Disponibilidad*: mapa de celdas sin datos personales de otros residentes.
 - *Ayuda*: preguntas frecuentes.
@@ -276,7 +276,8 @@ app/
 
 ## Novedades
 
-- **Exceso de tiempo de uso:** si un vehículo sigue en una celda cuando su asignación ya terminó, el servidor avisa a la administración y al guarda (en la app y por correo), lo registra en la auditoría y lo muestra en la *Lista de revisión*.
+- **Días que le quedan a la celda:** en *Mi parqueadero*, el residente ve hasta cuándo tiene su celda y cuántos días le quedan («Le quedan 106 días»); en la última semana se ve en ámbar, y la app le avisa 7 días antes del fin del ciclo.
+- **Exceso de tiempo de uso:** si un vehículo sigue en una celda cuando su asignación ya terminó, el servidor avisa a la administración y al guarda (en la app y por correo), lo registra en la auditoría y lo muestra en la *Lista de revisión*. Al registrar la salida de esa placa se libera la celda donde estaba, aunque el residente ya tenga otra celda asignada.
 - **Reportes por casa:** los reportes de ocupación, asignaciones y entradas y salidas se pueden filtrar por la casa del residente.
 - **Contraseñas seguras:** al cambiar la contraseña, el ojo deja verla, una barra indica si es débil, media o segura, y solo se acepta con al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial (lo exige también el servidor).
 - **Claves temporales:** todas las cuentas de una instalación nueva (administradores, guarda y residentes) deben cambiar la contraseña en su primer ingreso, y las credenciales del sistema publicado ya no aparecen en este README.

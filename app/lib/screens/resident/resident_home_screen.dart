@@ -148,14 +148,46 @@ class ResidentHomeScreen extends StatelessWidget {
                   width: 640,
                   child: SectionCard(
                     title: 'Mi parqueadero',
-                    child: Text('Tiene asignada la celda ${asStr(current['spot_code'])} en el '
-                        '${asStr(current['cycle_name'])}, hasta el ${fmtLongDate(current['end_date'])}.'),
+                    child: _assignmentLeft(context, current),
                   ),
                 ),
             ],
           ),
         );
       },
+    );
+  }
+
+  /// Cuánto le queda a la celda asignada, al estilo de un límite de tiempo:
+  /// «Su celda D05 vence el 13/04/2027 · Le quedan 106 días». En la última semana se ve en ámbar.
+  Widget _assignmentLeft(BuildContext context, Map<String, dynamic> current) {
+    final end = current['end_date'];
+    final days = daysUntil(end);
+    final soon = days != null && days <= 7;
+    final accent = soon ? AppColors.amber : AppColors.blueLight;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.timer_outlined, size: 40, color: accent),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Su celda ${asStr(current['spot_code'])} vence el ${fmtDate(end)}',
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text(daysLeft(end) ?? 'Su asignación ya terminó',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: soon ? AppColors.amber : null)),
+              const SizedBox(height: 6),
+              Text('Aplica en el ${asStr(current['cycle_name'])}. '
+                  'La app le avisará 7 días antes de que termine el ciclo.',
+                  style: TextStyle(color: muted)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

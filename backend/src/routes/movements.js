@@ -62,11 +62,12 @@ async function registerMovement({ plate: rawPlate, type, userId, source = 'manua
       }
     } else {
       if (!info.inside) reason = 'Salida sin entrada registrada';
-      // Libera la celda en la que estaba (la de su asignación o la de su última entrada)
+      // Libera la celda en la que realmente entró (la de su última entrada). Si el residente ya tiene
+      // otra celda en el ciclo actual, no se libera esa por error y la celda donde estaba queda libre.
       const [lastIn] = await tx`
         SELECT celda_id FROM movimiento_vehiculo
         WHERE placa = ${plate} AND tipo = 'entrada' AND autorizado ORDER BY registrado_en DESC, id DESC LIMIT 1`;
-      spotId = info.assignment?.parking_spot_id ?? lastIn?.parking_spot_id ?? null;
+      spotId = lastIn?.parking_spot_id ?? info.assignment?.parking_spot_id ?? null;
       if (spotId && info.inside) await tx`UPDATE celda SET ocupada = FALSE WHERE id = ${spotId}`;
     }
 

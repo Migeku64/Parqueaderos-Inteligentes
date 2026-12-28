@@ -2,6 +2,8 @@
 
 ## Diciembre de 2026
 
+- Mi parqueadero: tarjeta con la fecha en que vence la celda asignada y los días que le quedan.
+- Salidas: se libera la celda donde entró el vehículo, aunque al residente ya le hayan cambiado la celda en el ciclo actual.
 - Usuarios: la ficha de cada cuenta (al tocarla) muestra el último ingreso, solo para la administración.
 - Alerta de exceso de tiempo de uso (HU-003): si un vehículo sigue en una celda cuando su asignación ya terminó, se avisa a la administración y al guarda y queda en la auditoría.
 - Reportes: filtro por casa del residente (HU-015).

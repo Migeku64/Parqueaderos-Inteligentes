@@ -23,6 +23,12 @@ void main() {
     expect(countdown('2026-11-27', hoy), 'Falta 1 día');
     expect(countdown('2026-12-01', hoy), 'Faltan 5 días');
     expect(countdown('2026-11-20', hoy), isNull);
+    // Lo que le queda a la celda asignada
+    expect(daysLeft('2026-11-26', hoy), 'Vence hoy');
+    expect(daysLeft('2026-11-27', hoy), 'Le queda 1 día');
+    expect(daysLeft('2027-04-13', DateTime(2026, 12, 28, 16)), 'Le quedan 106 días');
+    expect(daysLeft('2026-11-20', hoy), isNull);
+    expect(daysUntil('2026-12-03', hoy), 7);
   });
 
   test('hora del sorteo', () {
