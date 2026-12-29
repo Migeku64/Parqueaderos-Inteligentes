@@ -276,6 +276,8 @@ app/
 
 ## Novedades
 
+- **Pantalla de bienvenida:** al abrir la app aparece el logo con una animación, el nombre del conjunto y una barra de carga mientras se revisa la sesión; si el servidor está despertando, lo avisa. En Android el arranque ya no se ve en blanco.
+- **Sonido de consulta:** «Solo consultar placa» tiene una campanita y un destello azul, distintos de los de entrada y salida.
 - **Días que le quedan a la celda:** en *Mi parqueadero*, el residente ve hasta cuándo tiene su celda y cuántos días le quedan («Le quedan 106 días»); en la última semana se ve en ámbar, y la app le avisa 7 días antes del fin del ciclo.
 - **Exceso de tiempo de uso:** si un vehículo sigue en una celda cuando su asignación ya terminó, el servidor avisa a la administración y al guarda (en la app y por correo), lo registra en la auditoría y lo muestra en la *Lista de revisión*. Al registrar la salida de esa placa se libera la celda donde estaba, aunque el residente ya tenga otra celda asignada.
 - **Reportes por casa:** los reportes de ocupación, asignaciones y entradas y salidas se pueden filtrar por la casa del residente.
@@ -296,7 +298,7 @@ app/
 - **Ingreso anterior:** en el menú del perfil cada usuario ve su **ingreso anterior** (solo él lo ve); en *Usuarios* la **ficha de cada cuenta** (tocándola) muestra su **último ingreso**, que solo ve la administración, el filtro «Nunca han ingresado» muestra las cuentas sin uso, y los inicios de sesión quedan en *Auditoría*.
 - **Notificaciones:** deslizar a la izquierda las marca como leídas y a la derecha las borra.
 - **Respaldo automático por fecha:** se hace cuando pasan 24 horas desde el último (el plan gratuito de Render apaga el servidor sin uso); si el correo falla, la app muestra el motivo.
-- **Control de acceso:** sugerencias de placas (con flechas ↑ ↓), destello verde o rojo, sonido de confirmación o rechazo y contador de «Vehículos dentro ahora».
+- **Control de acceso:** sugerencias de placas (con flechas ↑ ↓), destello verde o rojo, sonido de confirmación o rechazo, campanita propia para «Solo consultar placa» y contador de «Vehículos dentro ahora».
 - **Deudas:** filtro «Con deuda», botón «Marcar al día» y alerta a la administración si un residente con celda entra en deuda.
 - **Celdas:** se puede eliminar una celda con historial desde la app, con confirmación.
 

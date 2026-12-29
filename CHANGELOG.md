@@ -2,6 +2,8 @@
 
 ## Diciembre de 2026
 
+- Pantalla de bienvenida animada al abrir la app y arranque de Android con el color y el logo del conjunto.
+- «Solo consultar placa» con sonido y destello propios.
 - Flechas arriba y abajo (y Re Pág / Av Pág) desplazan la pantalla en la app de Windows.
 - Mi parqueadero: tarjeta con la fecha en que vence la celda asignada y los días que le quedan.
 - Salidas: se libera la celda donde entró el vehículo, aunque al residente ya le hayan cambiado la celda en el ciclo actual.

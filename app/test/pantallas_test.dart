@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parqueadero_app/widgets/common.dart';
+import 'package:parqueadero_app/widgets/splash.dart';
 
 /// Pruebas de las piezas de pantalla que cambian entre el PC y el celular.
 void main() {
-  testWidgets('tarjeta del Inicio en celular: muestra número, nombre y detalle', (tester) async {
+  testWidgets('tarjeta del Inicio en celular y pantalla de bienvenida', (tester) async {
     var tocada = false;
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -29,6 +30,13 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     await tester.tap(find.text('Ingresos rechazados hoy'));
     expect(tocada, isTrue);
+
+    // Pantalla de bienvenida: el nombre del conjunto aparece con la animación
+    await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
+    await tester.pump(const Duration(milliseconds: 1600));
+    expect(find.text('Nueva Castilla'), findsOneWidget);
+    expect(find.text('ETAPA 3 · PARKING'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('encabezado en celular: los botones quedan debajo del título', (tester) async {

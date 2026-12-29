@@ -82,6 +82,18 @@ class _AccessControlScreenState extends State<AccessControlScreen> {
     }
   }
 
+  /// «Solo consultar placa»: destello azul y una campanita corta, distinta de la entrada y de la salida,
+  /// para que el guarda sepa que solo consultó y no registró nada.
+  Future<void> _soundLookup() async {
+    _flash(AppColors.blueLight);
+    try {
+      await _player.stop();
+      await _player.play(AssetSource('sounds/consulta_placa.wav'), volume: 0.7);
+    } catch (_) {
+      // Sin audio no pasa nada: queda el destello azul
+    }
+  }
+
   void _flash(Color color) {
     setState(() {
       _flashColor = color;
@@ -100,6 +112,7 @@ class _AccessControlScreenState extends State<AccessControlScreen> {
     setState(() => _busy = true);
     final r = await runAction(context, () => session.api.get('/movements/check/$_plateValue'));
     if (!mounted) return;
+    if (r != null) _soundLookup();
     setState(() {
       _busy = false;
       _check = r == null ? null : asMap(r);

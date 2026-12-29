@@ -7,7 +7,7 @@
    - **Autorizado:** la pantalla destella en verde, suena la confirmación y se indica la celda.
    - **Rechazado:** destella en rojo, suena una alerta, se registra el intento y se avisa a la administración.
 4. Arriba se ve el contador «Vehículos dentro ahora» y las celdas libres.
-5. **Solo consultar placa** muestra el estado sin registrar nada.
+5. **Solo consultar placa** muestra el estado sin registrar nada; suena una campanita distinta de la entrada y la salida, con un destello azul.
 6. En **Mapa** y **Movimientos** puede revisar las celdas y el historial.
 7. El botón **A+** de la barra superior cambia el tamaño de la letra de toda la app: pequeña, mediana, grande o muy grande.
 8. En el computador, **F5** o **Ctrl+R** actualizan los datos de la pantalla y las flechas arriba y abajo la desplazan; en el celular, deslice hacia abajo.
