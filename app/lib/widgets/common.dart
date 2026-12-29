@@ -26,11 +26,18 @@ bool refreshKeyHandler(KeyEvent e) {
   return false;
 }
 
-/// Flechas arriba y abajo (y Re Pág / Av Pág) desplazan la lista o la pantalla que se está viendo,
-/// como la barra de desplazamiento. No interfiere al escribir en un campo de texto.
-/// Se registra una sola vez en main.dart.
+/// Flechas arriba y abajo (y Re Pág / Av Pág) desplazan la pantalla que se está viendo,
+/// como la barra de desplazamiento, sin mover la selección del menú de la izquierda.
+/// En un campo de texto las flechas siguen moviendo el cursor.
+///
+/// Funciona en dos partes: [ArrowScrollAction] y [PageScrollAction] reemplazan lo que hacen
+/// las flechas cuando algún elemento de la pantalla tiene el foco (se registran en main.dart),
+/// y [scrollKeyHandler] cubre el caso en que nada tiene el foco.
 bool scrollKeyHandler(KeyEvent e) {
   if (e is! KeyDownEvent && e is! KeyRepeatEvent) return false;
+  // Si algo tiene el foco, la tecla llega a las acciones de abajo; aquí no se hace nada para no repetir
+  final focus = FocusManager.instance.primaryFocus;
+  if (focus != null && focus != FocusManager.instance.rootScope) return false;
   final kb = HardwareKeyboard.instance;
   if (kb.isControlPressed || kb.isAltPressed || kb.isMetaPressed || kb.isShiftPressed) return false;
   final key = e.logicalKey;
@@ -38,11 +45,36 @@ bool scrollKeyHandler(KeyEvent e) {
   final up = key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.pageUp;
   if (!down && !up) return false;
   final page = key == LogicalKeyboardKey.pageDown || key == LogicalKeyboardKey.pageUp;
-  final sign = down ? 1.0 : -1.0;
-  // Escribiendo en un campo de texto, las flechas mueven el cursor
-  final focused = FocusManager.instance.primaryFocus?.context;
-  if (focused != null && focused.findAncestorStateOfType<EditableTextState>() != null) return false;
+  return scrollVisible(down ? 1.0 : -1.0, page: page);
+}
 
+/// Flecha arriba o abajo: desplaza la pantalla visible. Si no hay nada que desplazar (por ejemplo,
+/// en un menú corto), hace lo normal: pasar al elemento de arriba o de abajo.
+class ArrowScrollAction extends DirectionalFocusAction {
+  @override
+  void invoke(DirectionalFocusIntent intent) {
+    final vertical = intent.direction == TraversalDirection.up || intent.direction == TraversalDirection.down;
+    final focused = FocusManager.instance.primaryFocus?.context;
+    final inText = focused != null && focused.findAncestorStateOfType<EditableTextState>() != null;
+    if (vertical && !inText && scrollVisible(intent.direction == TraversalDirection.down ? 1.0 : -1.0)) return;
+    super.invoke(intent);
+  }
+}
+
+/// Re Pág / Av Pág: bajan o suben una pantalla completa de la lista visible.
+class PageScrollAction extends Action<ScrollIntent> {
+  @override
+  void invoke(ScrollIntent intent) {
+    if (intent.direction == AxisDirection.down) {
+      scrollVisible(1.0, page: intent.type == ScrollIncrementType.page);
+    } else if (intent.direction == AxisDirection.up) {
+      scrollVisible(-1.0, page: intent.type == ScrollIncrementType.page);
+    }
+  }
+}
+
+/// Desplaza la lista visible hacia abajo (1) o hacia arriba (-1). Devuelve false si no hay ninguna.
+bool scrollVisible(double sign, {bool page = false}) {
   final target = _visibleScrollable();
   if (target == null) return false;
   final pos = target.position;

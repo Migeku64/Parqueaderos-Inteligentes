@@ -39,6 +39,12 @@ class ParqueaderoApp extends StatelessWidget {
         theme: buildTheme(),
         darkTheme: buildTheme(brightness: Brightness.dark),
         themeMode: mode,
+        // Las flechas desplazan la pantalla en lugar de mover la selección del menú
+        actions: <Type, Action<Intent>>{
+          ...WidgetsApp.defaultActions,
+          DirectionalFocusIntent: ArrowScrollAction(),
+          ScrollIntent: PageScrollAction(),
+        },
         // Tamaño de letra elegido con «A+», sobre el tamaño que tenga el dispositivo
         builder: (context, child) => ValueListenableBuilder<int>(
           valueListenable: fontController,
