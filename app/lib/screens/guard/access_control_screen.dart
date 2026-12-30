@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui' show FontFeature;
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -213,6 +216,7 @@ class _AccessControlScreenState extends State<AccessControlScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const PageHeader(title: 'Control de acceso', subtitle: 'Registre la entrada y salida de vehículos'),
+        const _DigitalClock(),
         _insideCounter(),
         SectionCard(
           child: Column(
@@ -357,6 +361,25 @@ class _AccessControlScreenState extends State<AccessControlScreen> {
             if (resident != null)
               Text('${asStr(resident['full_name'])} · Casa ${asStr(resident['house'])}',
                   style: const TextStyle(color: AppColors.muted)),
+            // Hora exacta en que quedó registrado, la misma que guarda el servidor
+            if (movement['recorded_at'] != null) ...[
+              const SizedBox(height: 6),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.schedule, size: 18, color: AppColors.text),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      '${!ok ? 'Intento registrado' : asStr(movement['type']) == 'salida' ? 'Salida registrada' : 'Entrada registrada'}'
+                      ' a las ${fmtClockOf(movement['recorded_at'])}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.text, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             if (ok && r['spot_code'] != null && asStr(movement['type']) == 'entrada') ...[
               const SizedBox(height: 10),
               Container(
@@ -466,3 +489,80 @@ Widget movementTile(Map<String, dynamic> m) {
     trailing: Text(fmtDateTime(m['recorded_at']), style: const TextStyle(fontSize: 12)),
   );
 }
+
+/// Reloj digital grande con segundos y la fecha, para que el guarda tenga la hora siempre a la vista.
+/// Se actualiza solo él cada segundo, sin recargar el resto de la pantalla.
+class _DigitalClock extends StatefulWidget {
+  const _DigitalClock();
+
+  @override
+  State<_DigitalClock> createState() => _DigitalClockState();
+}
+
+class _DigitalClockState extends State<_DigitalClock> {
+  DateTime _now = DateTime.now();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Arranca justo al cambiar de segundo para que no se vea desfasado
+    _timer = Timer(Duration(milliseconds: 1000 - _now.millisecond), () {
+      _tick();
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    });
+  }
+
+  void _tick() {
+    if (mounted) setState(() => _now = DateTime.now());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [AppColors.navy, AppColors.blue]),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.schedule, color: Colors.white70, size: 34),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    fmtClock(_now),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w900,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                Text(
+                  fmtLongDate(_now.toIso8601String()),
+                  style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

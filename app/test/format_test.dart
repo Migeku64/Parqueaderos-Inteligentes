@@ -29,6 +29,11 @@ void main() {
     expect(daysLeft('2027-04-13', DateTime(2026, 12, 28, 16)), 'Le quedan 106 días');
     expect(daysLeft('2026-11-20', hoy), isNull);
     expect(daysUntil('2026-12-03', hoy), 7);
+    // Reloj de Control de acceso
+    expect(fmtClock(DateTime(2026, 12, 29, 20, 5, 32)), '8:05:32 p. m.');
+    expect(fmtClock(DateTime(2026, 12, 29, 0, 7, 9)), '12:07:09 a. m.');
+    expect(fmtClock(DateTime(2026, 12, 29, 12, 0, 0)), '12:00:00 p. m.');
+    expect(fmtClockOf(null), '—');
   });
 
   test('hora del sorteo', () {
