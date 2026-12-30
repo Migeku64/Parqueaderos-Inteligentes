@@ -20,6 +20,11 @@ const privacySections = [
         'cifrada y nadie puede verla, ni siquiera la administración.'
   ),
   (
+    'Datos sensibles',
+    'Si requiere una celda para personas con discapacidad es un dato sensible, responderlo es opcional, solo se usa '
+        'para asignar las celdas preferenciales en el sorteo y no se le niega el servicio si prefiere no darlo.'
+  ),
+  (
     'Para qué se usan',
     'Solo para administrar el parqueadero comunitario: hacer los sorteos y asignar las celdas, controlar el '
         'ingreso en la portería, enviar avisos por la aplicación y por correo, generar reportes para la '
@@ -30,6 +35,11 @@ const privacySections = [
     'La administración ve los datos de todos los residentes, el guarda solo ve lo necesario para autorizar el '
         'ingreso (placa, nombre, casa y celda) y cada residente ve únicamente sus propios datos, por eso en el mapa '
         'de disponibilidad no aparecen datos de otros residentes.'
+  ),
+  (
+    'Cuánto tiempo se guardan',
+    'Mientras usted viva en el conjunto y use el parqueadero, cuando deje de hacerlo la administración desactiva '
+        'su cuenta, y las copias de seguridad automáticas se borran solas al cumplir 30 días.'
   ),
   (
     'Sus derechos',

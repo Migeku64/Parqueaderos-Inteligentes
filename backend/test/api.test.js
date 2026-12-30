@@ -114,7 +114,7 @@ test('sorteo ponderado incluye a todos sin repetir', () => {
   assert.equal(new Set(order.map((e) => e.resident_id)).size, 30);
 });
 
-test('login incorrecto y bloqueo tras 5 intentos', async () => {
+test('login incorrecto, bloqueo tras 5 intentos y límites de uso', async () => {
   for (let i = 0; i < 4; i++) {
     const r = await api('POST', '/auth/login', { username: 'casa101', password: 'mala' }, null);
     assert.equal(r.status, 401);
@@ -135,6 +135,28 @@ test('login incorrecto y bloqueo tras 5 intentos', async () => {
   const again = await api('POST', '/auth/login', { username: 'casa101', password: reset.data.temporary_password }, null);
   assert.equal(again.status, 200);
   assert.equal(again.data.user.must_change_password, true);
+
+  // «¿Olvidó su contraseña?»: pedirlo varias veces seguidas avisa a la administración una sola vez
+  for (let i = 0; i < 3; i++) {
+    const f = await api('POST', '/auth/forgot', { username: 'casa102' }, null);
+    assert.equal(f.status, 200);
+  }
+  const [{ n }] = await sql`SELECT count(*)::int AS n FROM auditoria a JOIN cuenta_usuario c ON c.id = a.cuenta_usuario_id
+    WHERE c.usuario = 'casa102' AND a.accion = 'solicitud_recuperacion' AND a.realizado_en > now() - interval '15 minutes'`;
+  assert.equal(n, 1, 'una sola solicitud cada 15 minutos');
+  // Desde un mismo equipo, más de 5 solicitudes en 15 minutos se frenan
+  const f4 = await api('POST', '/auth/forgot', { username: 'casa103' }, null);
+  const f5 = await api('POST', '/auth/forgot', { username: 'casa104' }, null);
+  const f6 = await api('POST', '/auth/forgot', { username: 'casa105' }, null);
+  assert.deepEqual([f4.status, f5.status, f6.status], [200, 200, 429]);
+
+  // Límite de intentos por equipo (se prueba la regla directamente para no frenar el resto de las pruebas)
+  const { allow, isLimited, resetLimits } = await import('../src/services/ratelimit.js');
+  const t0 = 1_000_000;
+  for (let i = 0; i < 3; i++) assert.equal(allow('prueba', 3, 60_000, t0 + i), true);
+  assert.equal(allow('prueba', 3, 60_000, t0 + 10), false, 'el cuarto intento se frena');
+  assert.equal(isLimited('prueba', 3, 60_000, t0 + 61_000), false, 'pasada la ventana se puede de nuevo');
+  resetLimits();
 });
 
 test('los autores tienen rol de administrador', async () => {

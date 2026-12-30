@@ -151,9 +151,32 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         child: SafeArea(
-          child: Stack(
+          child: Column(
             children: [
-              Center(
+              // Barra de arriba fija (reloj, A+, modo claro u oscuro y servidor). El formulario se desplaza
+              // por debajo sin taparla, por ejemplo cuando se abre el teclado en el celular.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    // Reloj al lado del A+: aquí solo la hora, sin fecha ni calendario.
+                    // Si la pantalla es muy angosta se achica en lugar de montarse sobre los botones.
+                    const Flexible(
+                      child: FittedBox(fit: BoxFit.scaleDown, child: AppBarClock(onlyTime: true)),
+                    ),
+                    const FontSizeButton(color: Colors.white),
+                    const ThemeToggleButton(color: Colors.white),
+                    IconButton(
+                      tooltip: 'Configurar servidor',
+                      icon: const Icon(Icons.settings, color: Colors.white),
+                      onPressed: _serverDialog,
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+              child: Center(
                 // Sin barra de desplazamiento visible (se puede seguir usando la rueda del mouse)
                 child: ScrollConfiguration(
                   behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
@@ -283,23 +306,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 ),
               ),
-              Positioned(
-                top: 4,
-                right: 4,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Reloj al lado del A+: aquí solo la hora, sin fecha ni calendario
-                    const AppBarClock(onlyTime: true),
-                    const FontSizeButton(color: Colors.white),
-                    const ThemeToggleButton(color: Colors.white),
-                    IconButton(
-                      tooltip: 'Configurar servidor',
-                      icon: const Icon(Icons.settings, color: Colors.white),
-                      onPressed: _serverDialog,
-                    ),
-                  ],
-                ),
               ),
             ],
           ),

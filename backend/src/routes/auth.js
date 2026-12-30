@@ -5,6 +5,9 @@ import { config } from '../config.js';
 import { ANY, signToken, verifyPassword, hashPassword, validateStrongPassword } from '../auth.js';
 import { audit, notify } from '../events.js';
 import { checkNightAdminLogin, runCheck } from '../services/alerts.js';
+import { allow, clientIp, hit, isLimited } from '../services/ratelimit.js';
+
+const QUINCE_MIN = 15 * 60_000;
 
 const publicUser = (u) => ({
   id: u.id,
@@ -34,14 +37,23 @@ const userWithPrevious = async (u) => ({ ...publicUser(u), previous_login_at: aw
 export default function authRoutes(r) {
   r.post('/auth/login', async (ctx) => {
     required(ctx.body, ['username', 'password']);
+    // Límite por equipo: muchos intentos fallidos desde la misma IP (con cualquier usuario) se frenan 15 minutos
+    const ipKey = `login:${clientIp(ctx.req)}`;
+    if (isLimited(ipKey, config.loginIpLimit, QUINCE_MIN)) {
+      throw new HttpError(429, 'Demasiados intentos fallidos desde este equipo. Espere 15 minutos e intente de nuevo.');
+    }
     const username = String(ctx.body.username).trim().toLowerCase();
     const [u] = await sql`SELECT * FROM cuenta_usuario WHERE lower(usuario) = ${username}`;
-    const fail = () => new HttpError(401, 'Usuario o contraseña incorrectos');
+    const fail = () => {
+      hit(ipKey, QUINCE_MIN);
+      return new HttpError(401, 'Usuario o contraseña incorrectos');
+    };
     if (!u || !u.is_active) throw fail();
     if (u.is_blocked) throw new HttpError(423, 'Usuario bloqueado. Comuníquese con la administración.');
 
     const ok = await verifyPassword(ctx.body.password, u.password_hash);
     if (!ok) {
+      hit(ipKey, QUINCE_MIN);
       const attempts = u.failed_attempts + 1;
       const block = attempts >= config.maxFailedLogins;
       await sql`UPDATE cuenta_usuario SET intentos_fallidos = ${attempts}, bloqueado = ${block} WHERE id = ${u.id}`;
@@ -56,7 +68,7 @@ export default function authRoutes(r) {
         });
         throw new HttpError(423, 'Usuario bloqueado por intentos fallidos. Comuníquese con la administración.');
       }
-      throw fail();
+      throw new HttpError(401, 'Usuario o contraseña incorrectos');
     }
     await sql`UPDATE cuenta_usuario SET intentos_fallidos = 0, ultimo_ingreso_en = now() WHERE id = ${u.id}`;
     await audit(null, u.id, 'login', 'cuenta_usuario', u.id);
@@ -92,9 +104,19 @@ export default function authRoutes(r) {
   // Solicitud de recuperación: notifica a la administración, que genera una clave temporal.
   r.post('/auth/forgot', async (ctx) => {
     required(ctx.body, ['username']);
+    const message = 'Si el usuario existe, la administración recibió la solicitud y le entregará una contraseña temporal.';
+    // Máximo 5 solicitudes por equipo cada 15 minutos
+    if (!allow(`forgot:${clientIp(ctx.req)}`, 5, QUINCE_MIN)) {
+      throw new HttpError(429, 'Demasiadas solicitudes desde este equipo. Espere 15 minutos e intente de nuevo.');
+    }
     const username = String(ctx.body.username).trim().toLowerCase();
     const [u] = await sql`SELECT id, usuario, nombre_completo FROM cuenta_usuario WHERE lower(usuario) = ${username}`;
-    if (u) {
+    // Una sola solicitud por usuario cada 15 minutos: si ya hay una reciente, no se repite el aviso a la administración
+    const [reciente] = u
+      ? await sql`SELECT 1 FROM auditoria WHERE cuenta_usuario_id = ${u.id} AND accion = 'solicitud_recuperacion'
+                    AND realizado_en > now() - interval '15 minutes' LIMIT 1`
+      : [];
+    if (u && !reciente) {
       await notify({
         role: 'admin',
         title: 'Solicitud de recuperación de contraseña',
@@ -103,9 +125,6 @@ export default function authRoutes(r) {
       });
       await audit(null, u.id, 'solicitud_recuperacion', 'cuenta_usuario', u.id);
     }
-    return {
-      ok: true,
-      message: 'Si el usuario existe, la administración recibió la solicitud y le entregará una contraseña temporal.',
-    };
+    return { ok: true, message };
   });
 }

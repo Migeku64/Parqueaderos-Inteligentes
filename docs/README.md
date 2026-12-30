@@ -15,6 +15,7 @@ Sistema para la gestión y asignación del parqueadero comunitario del Conjunto 
 | [Requerimientos no funcionales](requerimientos-no-funcionales.md) | Cómo se cumple cada RNF |
 | [Seguridad](seguridad.md) | Autenticación, roles, bloqueo y alertas |
 | [Aviso de privacidad](aviso-privacidad.md) | Tratamiento de datos personales (Ley 1581 de 2012) |
+| [Política de tratamiento de datos](politica-tratamiento-datos.md) | Política completa: responsable, datos sensibles, derechos, consultas y reclamos |
 | [Manual del administrador](manual-administrador.md) | Uso de la app como administrador |
 | [Manual del guarda](manual-guarda.md) | Uso del control de acceso |
 | [Manual del residente](manual-residente.md) | Uso de la app como residente |
