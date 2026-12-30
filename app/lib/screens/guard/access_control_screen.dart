@@ -216,7 +216,8 @@ class _AccessControlScreenState extends State<AccessControlScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const PageHeader(title: 'Control de acceso', subtitle: 'Registre la entrada y salida de vehículos'),
-        const _DigitalClock(),
+        // En el celular el reloj va aquí; en pantallas anchas está en la barra superior, al lado del A+
+        if (!isWide(context)) const _DigitalClock(),
         _insideCounter(),
         SectionCard(
           child: Column(

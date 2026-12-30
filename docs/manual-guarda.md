@@ -6,7 +6,8 @@
 3. Pulse **ENTRADA** o **SALIDA**:
    - **Autorizado:** la pantalla destella en verde, suena la confirmación y se indica la celda.
    - **Rechazado:** destella en rojo, suena una alerta, se registra el intento y se avisa a la administración.
-4. Arriba se ven un reloj digital con la hora y la fecha, el contador «Vehículos dentro ahora» y las celdas libres.
+4. El reloj digital con la hora y la fecha está en la barra superior, al lado del **A+** (en el celular, arriba de esta pantalla).
+   Arriba se ven el contador «Vehículos dentro ahora» y las celdas libres.
    La tarjeta del resultado dice a qué hora quedó registrada la entrada o la salida.
 5. **Solo consultar placa** muestra el estado sin registrar nada; suena una campanita distinta de la entrada y la salida, con un destello azul.
 6. En **Mapa** y **Movimientos** puede revisar las celdas y el historial.

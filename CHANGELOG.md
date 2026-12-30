@@ -2,7 +2,7 @@
 
 ## Diciembre de 2026
 
-- Control de acceso: reloj digital con segundos y la hora exacta del registro en la tarjeta del resultado.
+- Reloj digital con segundos al lado del A+ (en el celular, en Control de acceso) y la hora exacta del registro en la tarjeta del resultado.
 - Pantalla de bienvenida animada al abrir la app y arranque de Android con el color y el logo del conjunto.
 - «Solo consultar placa» con sonido y destello propios.
 - Flechas arriba y abajo (y Re Pág / Av Pág) desplazan la pantalla en la app de Windows.
