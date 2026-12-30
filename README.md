@@ -276,7 +276,7 @@ app/
 
 ## Novedades
 
-- **Reloj digital:** hora con segundos y fecha en la barra superior, al lado del A+, en todas las pantallas del computador y la web (en el celular va arriba de *Control de acceso*); al tocarlo se abre el calendario del mes y se puede elegir el formato de 12 o 24 horas, y la tarjeta del resultado dice a qué hora quedó registrada la entrada o la salida («Entrada registrada a las 8:05:32 p. m.»).
+- **Reloj digital:** hora con segundos y fecha al lado del A+ en todas las pantallas (en el inicio de sesión, solo la hora) del computador y la web (en el celular va arriba de *Control de acceso*); al tocarlo se abre el calendario del mes y se puede elegir el formato de 12 o 24 horas, y la tarjeta del resultado dice a qué hora quedó registrada la entrada o la salida («Entrada registrada a las 8:05:32 p. m.»).
 - **Pantalla de bienvenida:** al abrir la app aparece el logo con una animación, el nombre del conjunto y una barra de carga mientras se revisa la sesión; si el servidor está despertando, lo avisa. En Android el arranque ya no se ve en blanco.
 - **Sonido de consulta:** «Solo consultar placa» tiene una campanita y un destello azul, distintos de los de entrada y salida.
 - **Días que le quedan a la celda:** en *Mi parqueadero*, el residente ve hasta cuándo tiene su celda y cuántos días le quedan («Le quedan 106 días»); en la última semana se ve en ámbar, y la app le avisa 7 días antes del fin del ciclo.

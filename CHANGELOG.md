@@ -2,7 +2,7 @@
 
 ## Diciembre de 2026
 
-- Reloj digital con segundos al lado del A+ (en el celular, en Control de acceso), con calendario y formato de 12 o 24 horas, y la hora exacta del registro en la tarjeta del resultado.
+- Reloj digital con segundos al lado del A+, también en el inicio de sesión (en el celular, en Control de acceso), con calendario y formato de 12 o 24 horas, y la hora exacta del registro en la tarjeta del resultado.
 - Pantalla de bienvenida animada al abrir la app y arranque de Android con el color y el logo del conjunto.
 - «Solo consultar placa» con sonido y destello propios.
 - Flechas arriba y abajo (y Re Pág / Av Pág) desplazan la pantalla en la app de Windows.

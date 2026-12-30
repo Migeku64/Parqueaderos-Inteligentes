@@ -36,8 +36,11 @@ const _digits = [FontFeature.tabularFigures()];
 
 /// Reloj de la barra superior, al lado del A+: hora con segundos y la fecha corta debajo.
 /// Al tocarlo se abre el calendario, donde también se elige el formato de 12 o 24 horas.
+/// Con [onlyTime] (pantalla de inicio de sesión) muestra solo la hora, sin fecha ni calendario.
 class AppBarClock extends StatefulWidget {
-  const AppBarClock({super.key});
+  const AppBarClock({super.key, this.onlyTime = false});
+
+  final bool onlyTime;
 
   @override
   State<AppBarClock> createState() => _AppBarClockState();
@@ -48,7 +51,29 @@ class _AppBarClockState extends State<AppBarClock> with _Ticking<AppBarClock> {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: clockFormat,
-      builder: (context, h24, _) => Tooltip(
+      builder: (context, h24, _) {
+        if (widget.onlyTime) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.schedule, size: 22, color: Colors.white70),
+                const SizedBox(width: 8),
+                Text(
+                  fmtClock(now, h24: h24),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: _digits,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        return Tooltip(
         message: '${fmtLongDate(now.toIso8601String())}\nToque para ver el calendario',
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -83,7 +108,8 @@ class _AppBarClockState extends State<AppBarClock> with _Ticking<AppBarClock> {
             ),
           ),
         ),
-      ),
+      );
+      },
     );
   }
 }

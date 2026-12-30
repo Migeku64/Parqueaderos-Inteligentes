@@ -6,6 +6,7 @@ import '../core/api.dart';
 import '../core/format.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../widgets/clock.dart';
 import '../widgets/common.dart';
 import '../widgets/privacy.dart';
 
@@ -288,6 +289,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Reloj al lado del A+: aquí solo la hora, sin fecha ni calendario
+                    const AppBarClock(onlyTime: true),
                     const FontSizeButton(color: Colors.white),
                     const ThemeToggleButton(color: Colors.white),
                     IconButton(
