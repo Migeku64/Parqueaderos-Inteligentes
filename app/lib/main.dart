@@ -16,6 +16,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await themeController.load();
   await fontController.load();
+  await clockFormat.load();
   // F5 o Ctrl+R recargan los datos de la pantalla (útil en la app de Windows)
   HardwareKeyboard.instance.addHandler(refreshKeyHandler);
   // Flechas arriba y abajo (y Re Pág / Av Pág) desplazan la pantalla, como la barra

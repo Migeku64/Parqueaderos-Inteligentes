@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parqueadero_app/widgets/common.dart';
+import 'package:parqueadero_app/widgets/clock.dart';
 import 'package:parqueadero_app/widgets/splash.dart';
 
 /// Pruebas de las piezas de pantalla que cambian entre el PC y el celular.
 void main() {
-  testWidgets('tarjeta del Inicio en celular y pantalla de bienvenida', (tester) async {
+  testWidgets('tarjeta del Inicio en celular, pantalla de bienvenida y reloj', (tester) async {
     var tocada = false;
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -36,6 +37,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1600));
     expect(find.text('Nueva Castilla'), findsOneWidget);
     expect(find.text('ETAPA 3 · PARKING'), findsOneWidget);
+
+    // Reloj de la barra superior: al tocarlo abre el calendario con el formato de 24 horas
+    await tester.pumpWidget(MaterialApp(home: Scaffold(appBar: AppBar(actions: const [AppBarClock()]))));
+    await tester.tap(find.byType(AppBarClock));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(CalendarDatePicker), findsOneWidget);
+    expect(find.text('Formato de 24 horas'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

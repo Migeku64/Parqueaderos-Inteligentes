@@ -34,6 +34,8 @@ void main() {
     expect(fmtClock(DateTime(2026, 12, 29, 0, 7, 9)), '12:07:09 a. m.');
     expect(fmtClock(DateTime(2026, 12, 29, 12, 0, 0)), '12:00:00 p. m.');
     expect(fmtClockOf(null), '—');
+    expect(fmtClock(DateTime(2026, 12, 29, 20, 5, 32), h24: true), '20:05:32');
+    expect(fmtClock(DateTime(2026, 12, 29, 7, 4, 3), h24: true), '07:04:03');
   });
 
   test('hora del sorteo', () {

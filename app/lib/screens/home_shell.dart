@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:ui' show FontFeature;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,6 +5,7 @@ import '../core/format.dart';
 import '../core/navigation.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import '../widgets/clock.dart';
 import '../widgets/common.dart';
 import '../widgets/password.dart';
 import 'admin/audit_screen.dart';
@@ -189,7 +187,7 @@ class _HomeShellState extends State<HomeShell> {
         ),
         actions: [
           // Reloj al lado del A+ (en pantallas anchas: computador y web; en el celular no cabe y va en Control de acceso)
-          if (isWide(context)) const _AppBarClock(),
+          if (isWide(context)) const AppBarClock(),
           const FontSizeButton(),
           const ThemeToggleButton(),
           ListenableBuilder(
@@ -551,74 +549,3 @@ Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false
     },
   );
 }
-
-/// Reloj digital de la barra superior, al lado del A+: hora con segundos y la fecha corta debajo.
-/// Se actualiza solo él cada segundo; al pasar el cursor muestra la fecha completa.
-class _AppBarClock extends StatefulWidget {
-  const _AppBarClock();
-
-  @override
-  State<_AppBarClock> createState() => _AppBarClockState();
-}
-
-class _AppBarClockState extends State<_AppBarClock> {
-  DateTime _now = DateTime.now();
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    // Arranca justo al cambiar de segundo para que no se vea desfasado
-    _timer = Timer(Duration(milliseconds: 1000 - _now.millisecond), () {
-      _tick();
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-    });
-  }
-
-  void _tick() {
-    if (mounted) setState(() => _now = DateTime.now());
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: fmtLongDate(_now.toIso8601String()),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.schedule, size: 22, color: Colors.white70),
-            const SizedBox(width: 8),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  fmtClock(_now),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-                Text(
-                  fmtDate(_now.toIso8601String()),
-                  style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-

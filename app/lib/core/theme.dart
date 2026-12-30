@@ -205,6 +205,33 @@ class FontSizeController extends ValueNotifier<int> {
 
 final fontController = FontSizeController();
 
+/// Formato del reloj: 12 horas (8:05:32 p. m.) o 24 horas (20:05:32). Se guarda en el dispositivo.
+class ClockFormatController extends ValueNotifier<bool> {
+  ClockFormatController() : super(false);
+
+  static const _key = 'reloj_24h';
+
+  Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      value = prefs.getBool(_key) ?? false;
+    } catch (_) {
+      value = false;
+    }
+  }
+
+  Future<void> set(bool h24) async {
+    value = h24;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_key, h24);
+    } catch (_) {}
+  }
+}
+
+/// true = formato de 24 horas.
+final clockFormat = ClockFormatController();
+
 /// Botón «A+»: abre la lista de tamaños de letra (pequeña, mediana, grande o muy grande).
 class FontSizeButton extends StatelessWidget {
   const FontSizeButton({super.key, this.color});

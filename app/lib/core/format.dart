@@ -145,16 +145,17 @@ String fmtDateTime(dynamic v) {
   return '${two(d.day)}/${two(d.month)}/${d.year} ${two(d.hour)}:${two(d.minute)}';
 }
 
-/// Reloj con segundos en formato de 12 horas: 20:05:32 -> '8:05:32 p. m.'
-String fmtClock(DateTime d) {
+/// Reloj con segundos: 20:05:32 -> '8:05:32 p. m.' (12 horas) o '20:05:32' (24 horas).
+String fmtClock(DateTime d, {bool h24 = false}) {
+  if (h24) return '${two(d.hour)}:${two(d.minute)}:${two(d.second)}';
   final h12 = d.hour % 12 == 0 ? 12 : d.hour % 12;
   return '$h12:${two(d.minute)}:${two(d.second)} ${d.hour < 12 ? 'a. m.' : 'p. m.'}';
 }
 
 /// Hora con segundos de una fecha de la API (por ejemplo, la de un movimiento); '—' si no hay.
-String fmtClockOf(dynamic v) {
+String fmtClockOf(dynamic v, {bool h24 = false}) {
   final d = parseDate(v);
-  return d == null ? '—' : fmtClock(d);
+  return d == null ? '—' : fmtClock(d, h24: h24);
 }
 
 String fmtTime(dynamic v) {
