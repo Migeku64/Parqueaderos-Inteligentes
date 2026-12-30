@@ -18,6 +18,9 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
   late final AnimationController _intro =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..forward();
+  // Barra de carga que se llena de izquierda a derecha mientras dura la bienvenida
+  late final AnimationController _bar =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))..forward();
   late final AnimationController _pulse =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat(reverse: true);
 
@@ -27,6 +30,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   @override
   void dispose() {
     _intro.dispose();
+    _bar.dispose();
     _pulse.dispose();
     super.dispose();
   }
@@ -110,16 +114,41 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                     const SizedBox(height: 36),
                     FadeTransition(
                       opacity: _part(0.6, 1),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: const SizedBox(
-                          width: 150,
-                          child: LinearProgressIndicator(
-                            minHeight: 4,
-                            backgroundColor: Colors.white24,
-                            color: AppColors.green,
-                          ),
-                        ),
+                      child: AnimatedBuilder(
+                        animation: _bar,
+                        builder: (context, _) {
+                          // Si terminó de llenarse y el servidor sigue despertando, la barra queda en movimiento
+                          final waiting = _bar.isCompleted && widget.slow;
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: SizedBox(
+                              width: 280,
+                              height: 7,
+                              child: waiting
+                                  ? const LinearProgressIndicator(
+                                      minHeight: 7,
+                                      backgroundColor: Colors.white24,
+                                      color: AppColors.green,
+                                    )
+                                  : DecoratedBox(
+                                      decoration: const BoxDecoration(color: Colors.white24),
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: FractionallySizedBox(
+                                          widthFactor: Curves.easeInOut.transform(_bar.value),
+                                          heightFactor: 1,
+                                          child: const DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              color: AppColors.green,
+                                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(height: 16),
