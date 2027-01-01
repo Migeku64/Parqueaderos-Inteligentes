@@ -112,6 +112,8 @@ class DashboardScreen extends StatelessWidget {
               ),
               SectionCard(
                 title: 'Ciclo actual',
+                // Toda la tarjeta lleva a Ciclos y sorteos (también el próximo ciclo y su sorteo)
+                onTap: () => goToSection('Ciclos y sorteos'),
                 trailing: TextButton.icon(
                   onPressed: () => goToSection('Ciclos y sorteos'),
                   icon: const Icon(Icons.casino_outlined, size: 18),
@@ -166,10 +168,12 @@ class DashboardScreen extends StatelessWidget {
               ),
               SectionCard(
                 title: 'Entradas de los últimos 7 días',
+                onTap: () => goToSection('Movimientos', filter: 'todos'),
                 child: SizedBox(height: 140, child: _WeekChart(week)),
               ),
               SectionCard(
                 title: 'Últimos movimientos',
+                onTap: () => goToSection('Movimientos', filter: 'todos'),
                 trailing: TextButton.icon(
                   onPressed: () => goToSection('Movimientos'),
                   icon: const Icon(Icons.swap_vert, size: 18),

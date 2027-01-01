@@ -450,21 +450,21 @@ class _StatCardState extends State<StatCard> {
 
 /// Tarjeta blanca de sección.
 class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, this.title, required this.child, this.trailing, this.padding = 16});
+  const SectionCard({super.key, this.title, required this.child, this.trailing, this.padding = 16, this.onTap});
 
   final String? title;
   final Widget child;
   final Widget? trailing;
   final double padding;
 
+  /// Si se indica, toda la tarjeta se puede tocar (por ejemplo, para abrir la sección relacionada)
+  /// y muestra una flecha junto al título.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
-      child: Padding(
-        padding: EdgeInsets.all(padding),
+    final content = Padding(
+      padding: EdgeInsets.all(padding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -477,13 +477,20 @@ class SectionCard extends StatelessWidget {
                       child: Text(title!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     ),
                     if (trailing != null) trailing!,
+                    if (trailing == null && onTap != null) const Icon(Icons.chevron_right, color: AppColors.muted),
                   ],
                 ),
               ),
             child,
           ],
         ),
-      ),
+    );
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      clipBehavior: onTap == null ? Clip.none : Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }
 }

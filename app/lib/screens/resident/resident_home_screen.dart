@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
+import '../../core/navigation.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -115,6 +116,7 @@ class ResidentHomeScreen extends StatelessWidget {
                   width: 640,
                   child: SectionCard(
                     title: 'Próximo sorteo',
+                    onTap: () => goToSection('Sorteos'),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -148,6 +150,7 @@ class ResidentHomeScreen extends StatelessWidget {
                   width: 640,
                   child: SectionCard(
                     title: 'Mi parqueadero',
+                    onTap: () => goToSection('Disponibilidad'),
                     child: _assignmentLeft(context, current),
                   ),
                 ),

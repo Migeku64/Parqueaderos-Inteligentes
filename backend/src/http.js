@@ -134,17 +134,21 @@ function handleError(ctx, err) {
     ctx.json(err.status, { error: err.message, details: err.details });
     return;
   }
-  // Errores de PostgreSQL más comunes -> mensajes comprensibles
+  // Errores de PostgreSQL más comunes -> mensajes comprensibles. El detalle técnico (nombres de tablas,
+  // columnas y restricciones) queda solo en el registro del servidor y no se le muestra al usuario.
   if (err && err.code === '23505') {
-    ctx.json(409, { error: 'Ya existe un registro con esos datos', details: err.detail });
+    console.warn('[duplicado]', err.detail || err.message);
+    ctx.json(409, { error: 'Ya existe un registro con esos datos' });
     return;
   }
   if (err && err.code === '23503') {
-    ctx.json(409, { error: 'El registro está relacionado con otros datos', details: err.detail });
+    console.warn('[relacionado]', err.detail || err.message);
+    ctx.json(409, { error: 'El registro está relacionado con otros datos' });
     return;
   }
   if (err && (err.code === '23514' || err.code === '22P02' || err.code === '22007' || err.code === '22008')) {
-    ctx.json(400, { error: 'Datos inválidos', details: err.message });
+    console.warn('[datos inválidos]', err.message);
+    ctx.json(400, { error: 'Datos inválidos' });
     return;
   }
   console.error('[error]', err);

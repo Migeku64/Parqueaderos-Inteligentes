@@ -2,6 +2,7 @@
 
 ## Diciembre de 2026
 
+- Las tarjetas «Ciclo actual», «Entradas de los últimos 7 días», «Últimos movimientos», «Próximo sorteo» y «Mi parqueadero» llevan a su sección al tocarlas.
 - Seguridad: límite de intentos fallidos de inicio de sesión por equipo y de solicitudes de recuperación; política de tratamiento de datos y aviso de privacidad con datos sensibles y tiempo de conservación.
 - Reloj digital con segundos al lado del A+, también en el inicio de sesión (en el celular, en Control de acceso), con calendario y formato de 12 o 24 horas, y la hora exacta del registro en la tarjeta del resultado.
 - Pantalla de bienvenida animada al abrir la app y arranque de Android con el color y el logo del conjunto.
